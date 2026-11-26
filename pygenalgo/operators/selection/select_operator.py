@@ -99,7 +99,7 @@ def ensure_positive_fitness(population: list[Chromosome],
         return _linear_scaled_values(population)
 
     raise ValueError(f"{mode} is not implemented.")
-# _end_if_
+# _end_def_
 
 
 class SelectionOperator(GeneticOperator):
