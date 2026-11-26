@@ -216,7 +216,7 @@ def average_hamming_distance(population: list[Chromosome],
 # _end_def_
 
 def correct_chromosomes(input_population: list[Chromosome],
-                        fit_func: Callable = None) -> tuple[int, int]:
+                        fit_func: Callable) -> tuple[int, int]:
     """
     Check the population  for invalid genes and correct them by applying directly
     the random method. It is assumed that the random method of the Gene is always
