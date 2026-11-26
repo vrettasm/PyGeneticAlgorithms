@@ -213,7 +213,7 @@ class Gene:
         a = self._datum
         b = other._datum
 
-        # In case of Numpy arrays / lists or tuples.
+        # In case of NumPy arrays / lists or tuples.
         if (isinstance(a, Gene._ARRAY_LIKE_TYPES) or
                 isinstance(b, Gene._ARRAY_LIKE_TYPES)):
             return bool(array_equal(a, b))
