@@ -87,7 +87,7 @@ def ensure_positive_fitness(population: list[Chromosome],
 
     :param population: (list) of chromosomes.
 
-    :param mode: (str) method of calculating fitness.
+    :param mode: (str) strategy for making fitness values positive.
 
     :return: (list) of fitness values.
     """
