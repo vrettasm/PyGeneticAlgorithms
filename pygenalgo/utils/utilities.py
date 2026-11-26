@@ -167,9 +167,9 @@ def np_pareto_front_index(points: NDArray,
                           rel_eps: float = 1.0e-6,
                           exclude_duplicates: bool = True) -> NDArray:
     """
-    Fast (numpy - vectorized) function that calculates
+    Fast (NumPy - vectorized) function that calculates
     the Pareto optimal front from a given input points
-    numpy array, but returns their indices instead  of
+    NumPy array, but returns their indices instead  of
     their actual values.
 
     :param points: array of points [(fx1, fx2, ..., fxn),
@@ -239,9 +239,9 @@ def np_pareto_front(points: NDArray, mode: str = "max",
                     rel_eps: float = 1.0e-6,
                     exclude_duplicates: bool = True) -> NDArray:
     """
-    Fast (numpy - vectorized) function that calculates
+    Fast (NumPy - vectorized) function that calculates
     the Pareto optimal front points from a given input
-    points numpy array.
+    points NumPy array.
 
     :param points: array of points [(fx1, fx2, ..., fxn),
                                     (fy1, fy2, ..., fyn),
