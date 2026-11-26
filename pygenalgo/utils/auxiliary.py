@@ -373,7 +373,7 @@ class Probability:
         # Sanity check (correct type).
         if not isinstance(self.value, (float, int)) or \
                 isinstance(self.value, bool):
-            raise TypeError(f"Probability must be a float, not {type(self.value)}.")
+            raise TypeError(f"Probability must be a float, not {self.value}.")
 
         # Convert the value to float.
         tmp_value: float = float(self.value)
