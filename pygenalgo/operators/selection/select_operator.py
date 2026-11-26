@@ -139,15 +139,14 @@ class SelectionOperator(GeneticOperator):
             original_select = cls.__dict__["select"]
 
             @wraps(original_select)
-            def validated_select(self, population: list[Chromosome],
-                                 *args, **kwargs) -> list[Chromosome]:
+            def validated_select(self, population: list[Chromosome]) -> list[Chromosome]:
                 # Check the population.
                 if not population:
                     raise ValueError(f"{self.__class__.__name__}: "
                                      f"Input population cannot be empty.")
 
                 # Call the original select method.
-                return original_select(self, population, *args, **kwargs)
+                return original_select(self, population)
             # _end_def_
 
             # Set the validated method in the class.
