@@ -682,7 +682,7 @@ class GenericGA:
         This stateless worker is used by  the Joblib framework to dispatch
         the work in parallel.  The position input, in the generic class is
         understood as a single Chromosome whereas in the IslandModel it is
-        interpreted as as a SubPopulation. This is to keep the dispatch of
+        interpreted  as a  SubPopulation. This is  to keep the dispatch of
         the workers uniform across all the engines.
 
         :param func: the parallelized function.
