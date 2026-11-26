@@ -196,13 +196,28 @@ class SelectionOperator(GeneticOperator):
 
         :return: the selected list of chromosomes.
         """
-        # Check if pop_size is not provided.
+        # Sanity check.
+        if not population:
+            raise ValueError("Cannot select from an empty population.")
+        # _end_if_
+
+        # Check the default.
         if pop_size is None:
             pop_size = len(population)
-        # _end_def_
+        # _end_if_
+
+        # Forbit noninteger pop_size parameter.
+        if isinstance(pop_size, bool) or not isinstance(pop_size, int):
+            raise TypeError("Parameter pop_size must be an integer.")
+        # _end_if_
+
+        # Ensure pop_size is positive.
+        if pop_size <= 0:
+            raise ValueError("Parameter pop_size must be positive.")
+        # _end_if_
 
         # Select all individual indices with equal probability.
-        random_index = self.rng.choice(pop_size, size=pop_size,
+        random_index = self.rng.choice(len(population), size=pop_size,
                                        replace=True, shuffle=False)
         # Return the new parents.
         return [population[i] for i in random_index]
