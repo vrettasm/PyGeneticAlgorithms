@@ -68,7 +68,8 @@ def _linear_scaled_values(population: list[Chromosome]) -> list[float]:
 
     # If all individuals have the exact same
     # fitness, give them equal weight.
-    if isclose(min_fitness, max_fitness):
+    if isclose(min_fitness, max_fitness,
+               abs_tol=1e-12):
         return [1.0] * len(population)
 
     # Shift everything so the worst individual is always 1.0.
