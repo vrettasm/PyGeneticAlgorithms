@@ -42,7 +42,7 @@ class LinearRankSelector(SelectionOperator):
         # Sanity check (correct type).
         if not isinstance(eta, (float, int)) or isinstance(eta, bool):
             raise TypeError(f"{self.__class__.__name__}: "
-                            f"Selection pressure must be a float, not {type(eta)}.")
+                            f"Selection pressure must be a float, not {eta}.")
         # _end_if_
 
         # Sanity check (correct range).
