@@ -71,7 +71,7 @@ class Chromosome:
         - tuple[float, ...] (squeezed: (x,) -> x)
 
         :param value: float, int, tuple of numeric
-                      values or 1-dim numpy arrays.
+                      values or 1-dim NumPy arrays.
 
         :return: float | tuple[float, ...]
         """
@@ -91,7 +91,7 @@ class Chromosome:
             return t[0] if len(t) == 1 else t
         # _end_if_
 
-        # Finally, numpy 1d arrays
+        # Finally, NumPy 1d arrays
         # (future-proof for vector fitness).
         if isinstance(value, ndarray):
             #  Ensure only 1d are accepted.
