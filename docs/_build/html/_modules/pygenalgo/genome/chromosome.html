@@ -642,7 +642,7 @@
 <span class="sd">        - tuple[float, ...] (squeezed: (x,) -&gt; x)</span>
 
 <span class="sd">        :param value: float, int, tuple of numeric</span>
-<span class="sd">                      values or 1-dim numpy arrays.</span>
+<span class="sd">                      values or 1-dim NumPy arrays.</span>
 
 <span class="sd">        :return: float | tuple[float, ...]</span>
 <span class="sd">        &quot;&quot;&quot;</span>
@@ -662,7 +662,7 @@
             <span class="k">return</span> <span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">t</span>
         <span class="c1"># _end_if_</span>
 
-        <span class="c1"># Finally, numpy 1d arrays</span>
+        <span class="c1"># Finally, NumPy 1d arrays</span>
         <span class="c1"># (future-proof for vector fitness).</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">ndarray</span><span class="p">):</span>
             <span class="c1">#  Ensure only 1d are accepted.</span>

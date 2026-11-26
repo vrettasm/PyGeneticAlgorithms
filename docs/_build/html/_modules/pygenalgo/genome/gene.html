@@ -793,7 +793,7 @@
         <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_datum</span>
         <span class="n">b</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">_datum</span>
 
-        <span class="c1"># In case of Numpy arrays / lists or tuples.</span>
+        <span class="c1"># In case of NumPy arrays / lists or tuples.</span>
         <span class="k">if</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">Gene</span><span class="o">.</span><span class="n">_ARRAY_LIKE_TYPES</span><span class="p">)</span> <span class="ow">or</span>
                 <span class="nb">isinstance</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">Gene</span><span class="o">.</span><span class="n">_ARRAY_LIKE_TYPES</span><span class="p">)):</span>
             <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">array_equal</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
