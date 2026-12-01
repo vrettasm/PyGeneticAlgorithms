@@ -196,11 +196,6 @@ class SelectionOperator(GeneticOperator):
 
         :return: the selected list of chromosomes.
         """
-        # Sanity check.
-        if not population:
-            raise ValueError("Cannot select from an empty population.")
-        # _end_if_
-
         # Check the default.
         if pop_size is None:
             pop_size = len(population)
