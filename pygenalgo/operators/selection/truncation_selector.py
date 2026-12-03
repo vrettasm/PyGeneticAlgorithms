@@ -65,7 +65,7 @@ class TruncationSelector(SelectionOperator):
         # Set the upper value for the sample range.
         upper_value: int = max(1, int(pop_size * self._items))
 
-        # Select tne new parents using only the higher
+        # Select the new parents using only the higher
         # percentage '%' of the old population indexes.
         index = self.rng.choice(upper_value, size=pop_size,
                                 replace=True, shuffle=True)
