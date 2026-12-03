@@ -114,7 +114,7 @@ class GeneticOperator:
 
         :return: the iteration value.
         """
-        return self._iteration
+        return GeneticOperator._iteration
     # _end_def_
 
     @classmethod
