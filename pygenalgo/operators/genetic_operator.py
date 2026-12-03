@@ -124,12 +124,10 @@ class GeneticOperator:
 
         :param value: (int).
         """
-        # Check for correct type and allow only the positive values.
-        if not isinstance(value, int) or value < 0:
-            raise RuntimeError(
-                f"{cls.__class__.__name__}: Iteration value should"
-                f" be positive 'int': {value.__class__.__name__}."
-            )
+        # Check for correct type.
+        if type(value) is not int:
+            raise TypeError(f"{cls.__name__}: iteration must be an int; "
+                            f"got {type(value).__name__}.")
         # _end_if_
 
         # Update the iteration value.
