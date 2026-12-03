@@ -311,7 +311,8 @@ class GeneticOperator:
         This method is used when "pickling" the object during the parallel execution.
         For multiprocessing backends like 'loky' or 'multiprocessing', the Lock() in
         this object causes problems, since it's not 'pickleable'. Therefore, we have
-        to implement our own getstate method to exclude the '_lock' feature.
+        to implement our own  getstate method to  exclude the '_lock' feature, while
+        preserving all subclass slots and __dict__ attributes.
         """
         return {
             attr: getattr(self, attr) for attr in self.__slots__
