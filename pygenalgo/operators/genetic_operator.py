@@ -314,10 +314,43 @@ class GeneticOperator:
         to implement our own  getstate method to  exclude the '_lock' feature, while
         preserving all subclass slots and __dict__ attributes.
         """
-        return {
-            attr: getattr(self, attr) for attr in self.__slots__
-            if attr not in ("_lock",)
+        # Initialize the state dictionary.
+        state: dict[str, Any] = {
+            "_probability": self._probability,
+            "_counter": self._counter,
+            "_items": self._items
         }
+
+        # Include attributes from subclasses that
+        # use __dict__ (excluding possible _lock).
+        state.update(
+            (name, value)
+            for name, value in getattr(self, "__dict__", {}).items()
+            if name != "_lock"
+        )
+
+        # Include slots declared by subclasses.
+        for cls in type(self).__mro__:
+            # Skip GeneticOperator and Python's built-in
+            # base class.
+            if cls is GeneticOperator or cls is object:
+                continue
+
+            slots = getattr(cls, "__slots__", ())
+            if isinstance(slots, str):
+                slots = (slots,)
+
+            for name in slots:
+                if name in {"__dict__", "__weakref__", "_lock"}:
+                    continue
+                try:
+                    state[name] = getattr(self, name)
+                except AttributeError:
+                    # slot was declared but never assigned.
+                    pass
+        # _end_for_
+
+        return state
     # _end_def_
 
     def __setstate__(self, state: dict) -> None:
