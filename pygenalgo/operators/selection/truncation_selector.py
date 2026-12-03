@@ -63,7 +63,7 @@ class TruncationSelector(SelectionOperator):
         )
 
         # Set the upper value for the sample range.
-        upper_value: int = int(pop_size * self._items)
+        upper_value: int = max(1, int(pop_size * self._items))
 
         # Select tne new parents using only the higher
         # percentage '%' of the old population indexes.
