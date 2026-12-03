@@ -130,6 +130,12 @@ class GeneticOperator:
                             f"got {type(value).__name__}.")
         # _end_if_
 
+        # Check for value.
+        if value < 0:
+            raise ValueError(f"{cls.__name__}: iteration must "
+                             f"be non-negative; got {value}.")
+        # _end_if_
+
         # Update the iteration value.
         GeneticOperator._iteration = value
     # _end_def_
