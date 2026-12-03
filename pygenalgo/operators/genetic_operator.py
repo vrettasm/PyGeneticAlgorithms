@@ -133,7 +133,7 @@ class GeneticOperator:
         # _end_if_
 
         # Update the iteration value.
-        cls._iteration = value
+        GeneticOperator._iteration = value
     # _end_def_
 
     @property
