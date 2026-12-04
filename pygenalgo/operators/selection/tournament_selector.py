@@ -69,6 +69,9 @@ class TournamentSelector(SelectionOperator):
         # Get the population size.
         pop_size: int = len(population)
 
+        # Resolve the target number of parents to select.
+        target_pop_size: int = self._resolve_pop_size(pop_size)
+
         # Local copy of random choice.
         random_choice = self.rng.choice
 
@@ -80,7 +83,7 @@ class TournamentSelector(SelectionOperator):
         contestants: NDArray = np_array([
             random_choice(pop_size, size=n_contestants,
                           replace=False, shuffle=False)
-            for _ in range(pop_size)
+            for _ in range(target_pop_size)
         ], dtype=int)
 
         # Define the key.
