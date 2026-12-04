@@ -637,7 +637,8 @@
 
     <span class="c1"># If all individuals have the exact same</span>
     <span class="c1"># fitness, give them equal weight.</span>
-    <span class="k">if</span> <span class="n">isclose</span><span class="p">(</span><span class="n">min_fitness</span><span class="p">,</span> <span class="n">max_fitness</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">isclose</span><span class="p">(</span><span class="n">min_fitness</span><span class="p">,</span> <span class="n">max_fitness</span><span class="p">,</span>
+               <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">)</span>
 
     <span class="c1"># Shift everything so the worst individual is always 1.0.</span>
@@ -657,7 +658,7 @@
 
 <span class="sd">    :param population: (list) of chromosomes.</span>
 
-<span class="sd">    :param mode: (str) method of calculating fitness.</span>
+<span class="sd">    :param mode: (str) strategy for making fitness values positive.</span>
 
 <span class="sd">    :return: (list) of fitness values.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
@@ -670,7 +671,7 @@
 
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2"> is not implemented.&quot;</span><span class="p">)</span></div>
 
-<span class="c1"># _end_if_</span>
+<span class="c1"># _end_def_</span>
 
 
 <div class="viewcode-block" id="SelectionOperator">
@@ -693,6 +694,57 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># Call the super constructor with the provided initial value.</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">probability</span><span class="o">=</span><span class="n">selection_probability</span><span class="p">)</span>
+
+        <span class="c1"># Define a local protected variable.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_pop_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># _end_def_</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">pop_size</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Accessor for the population size.</span>
+
+<span class="sd">        :return: (int) or None.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pop_size</span>
+    <span class="c1"># _end_def_</span>
+
+    <span class="nd">@pop_size</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">pop_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Set the target population size. If it is set</span>
+<span class="sd">        to None, it means we want to return the same</span>
+<span class="sd">        number of chromosomes as the input population.</span>
+
+<span class="sd">        :param n_size: (int) the target population size.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Check if the value is passed correctly.</span>
+        <span class="k">if</span> <span class="n">n_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Check for the correct type.</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n_size</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n_size</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: &quot;</span>
+                                <span class="sa">f</span><span class="s2">&quot;Parameter pop_size must be an integer.&quot;</span><span class="p">)</span>
+
+            <span class="c1"># Check for the correct range.</span>
+            <span class="k">if</span> <span class="n">n_size</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: &quot;</span>
+                                 <span class="sa">f</span><span class="s2">&quot;Parameter pop_size must be positive.&quot;</span><span class="p">)</span>
+        <span class="c1"># _end_if_</span>
+
+        <span class="c1"># Assign the new value.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_pop_size</span> <span class="o">=</span> <span class="n">n_size</span>
+    <span class="c1"># _end_def_</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_pop_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Resolves the population size to an integer value.</span>
+
+<span class="sd">        :param n_size: (int) the population size that safeguards</span>
+<span class="sd">                       when the pop_size is set to default None.</span>
+
+<span class="sd">        :return: the resolved population size.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">n_size</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pop_size</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pop_size</span>
     <span class="c1"># _end_def_</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__init_subclass__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -752,48 +804,28 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">population</span><span class="p">)</span>
     <span class="c1"># _end_def_</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_safety_option</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">],</span>
-                       <span class="n">pop_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_safety_option</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Select randomly the individuals, from the input population,</span>
-<span class="sd">        that will be passed on to the variation step (crossover and</span>
-<span class="sd">        mutation).</span>
+<span class="sd">        Select randomly the individuals from the input population,</span>
+<span class="sd">        that will be passed on to the reproduction step (crossover</span>
+<span class="sd">        and mutation).</span>
 
 <span class="sd">        It provides the main operation of the RandomSelector and the</span>
 <span class="sd">        &quot;safety option&quot; for other Selection operators, such as:</span>
 <span class="sd">        i) RouletteWheel, ii) Boltzmann, and iii) Stochastic Universal</span>
-<span class="sd">        Sampling. It will always return a list of chromosomes since there</span>
+<span class="sd">        Sampling. It always returns a list of chromosomes since there</span>
 <span class="sd">        is no usage of the fitness values.</span>
 
 <span class="sd">        :param population: a list of chromosomes to select the parents.</span>
-<span class="sd">        :param pop_size: (int) the population size to select. Defaults</span>
-<span class="sd">                         is set to None. This means the whole population</span>
-<span class="sd">                         size is returned.</span>
 
 <span class="sd">        :return: the selected list of chromosomes.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Sanity check.</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">population</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Cannot select from an empty population.&quot;</span><span class="p">)</span>
-        <span class="c1"># _end_if_</span>
+        <span class="c1"># Get the current population size.</span>
+        <span class="n">n_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">)</span>
 
-        <span class="c1"># Check the default.</span>
-        <span class="k">if</span> <span class="n">pop_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">pop_size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">)</span>
-        <span class="c1"># _end_if_</span>
-
-        <span class="c1"># Forbit noninteger pop_size parameter.</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">pop_size</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">pop_size</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;Parameter pop_size must be an integer.&quot;</span><span class="p">)</span>
-        <span class="c1"># _end_if_</span>
-
-        <span class="c1"># Ensure pop_size is positive.</span>
-        <span class="k">if</span> <span class="n">pop_size</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Parameter pop_size must be positive.&quot;</span><span class="p">)</span>
-        <span class="c1"># _end_if_</span>
-
-        <span class="c1"># Select all individual indices with equal probability.</span>
-        <span class="n">random_index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="n">pop_size</span><span class="p">,</span>
+        <span class="c1"># Select all individual indices with equal probability: 1/n_size.</span>
+        <span class="n">random_index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">n_size</span><span class="p">,</span>
+                                       <span class="n">size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_resolve_pop_size</span><span class="p">(</span><span class="n">n_size</span><span class="p">),</span>
                                        <span class="n">replace</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="c1"># Return the new parents.</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">population</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">random_index</span><span class="p">]</span></div>
