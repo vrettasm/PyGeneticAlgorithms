@@ -47,9 +47,6 @@ class StochasticUniversalSelector(SelectionOperator):
         # Extract the (positive) fitness values from the chromosomes.
         all_fitness: list[float] = ensure_positive_fitness(population)
 
-        # Get the population size.
-        pop_size: int = len(population)
-
         # Calculate sum of all fitness.
         sum_fitness: float = fsum(all_fitness)
 
@@ -61,8 +58,14 @@ class StochasticUniversalSelector(SelectionOperator):
             return self._safety_option(population)
         # _end_if_
 
+        # Get the population size.
+        pop_size: int = len(population)
+
+        # Resolve the target number of parents to select.
+        target_pop_size: int = self._resolve_pop_size(pop_size)
+
         # Distance between pointers.
-        dist_p: float = sum_fitness / pop_size
+        dist_p: float = sum_fitness / target_pop_size
 
         # Get a random number between 0 and dist_p.
         start_0: float = dist_p * self.rng.random()
@@ -70,7 +73,7 @@ class StochasticUniversalSelector(SelectionOperator):
         # Create a generator to calculate the pointers at
         # equal distances 'dist_p' starting from 'start_0'.
         pointers: Generator[float, None, None] = (
-            start_0 + i*dist_p for i in range(pop_size)
+            start_0 + i*dist_p for i in range(target_pop_size)
         )
 
         # Compute the cumulative sum of the fitness values.
