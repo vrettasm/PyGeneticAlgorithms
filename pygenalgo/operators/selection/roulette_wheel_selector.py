@@ -45,9 +45,6 @@ class RouletteWheelSelector(SelectionOperator):
 
         :return: the selected parents population (as list of chromosomes).
         """
-        # Get the population size.
-        pop_size: int = len(population)
-
         # Extract the (positive) fitness values from the chromosomes.
         all_fitness: list[float] = ensure_positive_fitness(population)
 
@@ -68,9 +65,13 @@ class RouletteWheelSelector(SelectionOperator):
             f / sum_fitness for f in all_fitness
         ]
 
+        # Get the population size.
+        pop_size: int = len(population)
+
         # Select the new individuals (indexes).
-        index = self.rng.choice(pop_size, size=pop_size, p=selection_probs,
-                                replace=True, shuffle=False)
+        index = self.rng.choice(pop_size,
+                                size=self._resolve_pop_size(pop_size),
+                                p=selection_probs, replace=True, shuffle=False)
 
         # Return the new parents (individuals).
         return [population[i] for i in index]
