@@ -35,8 +35,20 @@ class TruncationSelector(SelectionOperator):
         # Call the super constructor with the provided initial value.
         super().__init__(selection_probability=select_probability)
 
-        # The proportion value should be in [0.1, 0.9].
-        self._items: float = max(min(float(p), 0.9), 0.1)
+        # Check for the correct type.
+        if isinstance(p, bool) or not isinstance(p, (float, int)):
+            raise TypeError(f"{self.__class__.__name__}: "
+                            f"Truncation proportion 'p' must be a float.")
+        # _end_if_
+
+        # Check for the range.
+        if not 0.1 <= p <= 0.9:
+            raise ValueError(f"{self.__class__.__name__}: "
+                             f"Truncation proportion 'p' must be in [0.1, 0.9].")
+        # _end_if_
+
+        # Assign the proportion value.
+        self._items: float = float(p)
     # _end_def_
 
     @increase_counter
