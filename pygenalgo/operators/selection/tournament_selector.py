@@ -39,8 +39,20 @@ class TournamentSelector(SelectionOperator):
         # Call the super constructor with the provided initial value.
         super().__init__(selection_probability=select_probability)
 
-        # Number of participants of the tournament should be more than 2.
-        self._items: int = max(2, int(k))
+        # Check for the correct type.
+        if isinstance(k, bool) or not isinstance(k, int):
+            raise TypeError(f"{self.__class__.__name__}: "
+                            f"Tournament size 'k' must be an integer.")
+        # _end_if_
+
+        # Check for the range.
+        if k < 2:
+            raise ValueError(f"{self.__class__.__name__}: "
+                             f"Tournament size 'k' must be >= 2.")
+        # _end_if_
+
+        # Number of participants of the tournament.
+        self._items: int = k
     # _end_def_
 
     @increase_counter
