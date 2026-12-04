@@ -124,8 +124,8 @@ class GeneticOperator:
 
         :param value: (int).
         """
-        # Check for correct type.
-        if type(value) is not int:
+        # Check for the correct type.
+        if isinstance(value, bool) or not isinstance(value, int):
             raise TypeError(f"{cls.__name__}: iteration must be an int; "
                             f"got {type(value).__name__}.")
         # _end_if_
