@@ -227,43 +227,28 @@ class SelectionOperator(GeneticOperator):
         return self.select(population)
     # _end_def_
 
-    def _safety_option(self, population: list[Chromosome],
-                       pop_size: int | None = None) -> list[Chromosome]:
+    def _safety_option(self, population: list[Chromosome]) -> list[Chromosome]:
         """
-        Select randomly the individuals, from the input population,
-        that will be passed on to the variation step (crossover and
-        mutation).
+        Select randomly the individuals from the input population,
+        that will be passed on to the reproduction step (crossover
+        and mutation).
 
         It provides the main operation of the RandomSelector and the
         "safety option" for other Selection operators, such as:
         i) RouletteWheel, ii) Boltzmann, and iii) Stochastic Universal
-        Sampling. It will always return a list of chromosomes since there
+        Sampling. It always returns a list of chromosomes since there
         is no usage of the fitness values.
 
         :param population: a list of chromosomes to select the parents.
-        :param pop_size: (int) the population size to select. Defaults
-                         is set to None. This means the whole population
-                         size is returned.
 
         :return: the selected list of chromosomes.
         """
-        # Check the default.
-        if pop_size is None:
-            pop_size = len(population)
-        # _end_if_
+        # Get the current population size.
+        n_size: int = len(population)
 
-        # Forbit noninteger pop_size parameter.
-        if isinstance(pop_size, bool) or not isinstance(pop_size, int):
-            raise TypeError("Parameter pop_size must be an integer.")
-        # _end_if_
-
-        # Ensure pop_size is positive.
-        if pop_size <= 0:
-            raise ValueError("Parameter pop_size must be positive.")
-        # _end_if_
-
-        # Select all individual indices with equal probability.
-        random_index = self.rng.choice(len(population), size=pop_size,
+        # Select all individual indices with equal probability: 1/n_size.
+        random_index = self.rng.choice(n_size,
+                                       size=self._resolve_pop_size(n_size),
                                        replace=True, shuffle=False)
         # Return the new parents.
         return [population[i] for i in random_index]
