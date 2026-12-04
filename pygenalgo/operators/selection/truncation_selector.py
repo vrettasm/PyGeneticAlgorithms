@@ -62,9 +62,6 @@ class TruncationSelector(SelectionOperator):
 
         :return: the selected parents population (as list of chromosomes).
         """
-        # Get the population size.
-        pop_size: int = len(population)
-
         # Define the key.
         key_sort: Callable = attrgetter("fitness")
 
@@ -74,13 +71,17 @@ class TruncationSelector(SelectionOperator):
             population, key=key_sort, reverse=True
         )
 
+        # Get the population size.
+        pop_size: int = len(population)
+
         # Set the upper value for the sample range.
         upper_value: int = max(1, int(pop_size * self._items))
 
         # Select the new parents using only the higher
         # percentage '%' of the old population indexes.
-        index = self.rng.choice(upper_value, size=pop_size,
-                                replace=True, shuffle=True)
+        index = self.rng.choice(upper_value,
+                                size=self._resolve_pop_size(pop_size),
+                                replace=True, shuffle=False)
 
         # Return the new parents (individuals).
         return [sorted_population[i] for i in index]
