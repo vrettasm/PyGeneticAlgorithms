@@ -34,8 +34,20 @@ class BoltzmannSelector(SelectionOperator):
         # Call the super constructor with the provided initial value.
         super().__init__(selection_probability=select_probability)
 
-        # Make sure 'k' is float and at least 50.
-        self._items: float = max(float(k), 50.0)
+        # Check for the correct type.
+        if isinstance(k, bool) or not isinstance(k, (float, int)):
+            raise TypeError(f"{self.__class__.__name__}: "
+                            f"Boltzmann constant 'k' must be a float.")
+        # _end_if_
+
+        # Check for the range.
+        if k < 50.0:
+            raise ValueError(f"{self.__class__.__name__}: "
+                             f"Boltzmann constant 'k' must be >= 50.0.")
+        # _end_if_
+
+        # Assign the constant value.
+        self._items: float = float(k)
     # _end_def_
 
     @increase_counter
