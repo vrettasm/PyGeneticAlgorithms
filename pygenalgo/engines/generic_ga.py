@@ -622,7 +622,7 @@ class GenericGA:
         :return: True if the parameters have changed, else False.
         """
         # Sanity check.
-        if not (0.0 <= threshold <= 1.0):
+        if not 0.0 <= threshold <= 1.0:
             raise ValueError(f"{self.__class__.__name__}: "
                              f"Threshold value must be float in [0.0, 1.0].")
         # _end_if_
