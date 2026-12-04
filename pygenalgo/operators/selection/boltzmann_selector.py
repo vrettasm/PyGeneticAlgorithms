@@ -4,8 +4,7 @@ from math import fsum, exp, isclose
 # Custom code imports.
 from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.operators.genetic_operator import increase_counter
-from pygenalgo.operators.selection.select_operator import (SelectionOperator,
-                                                           ensure_positive_fitness)
+from pygenalgo.operators.selection.select_operator import SelectionOperator
 
 
 class BoltzmannSelector(SelectionOperator):
@@ -63,40 +62,43 @@ class BoltzmannSelector(SelectionOperator):
 
         :return: the selected parents population (as list of chromosomes).
         """
-        # Extract the (positive) fitness values from the chromosomes.
-        all_fitness: list[float] = ensure_positive_fitness(population)
+        # Extract raw fitness values.
+        all_fitness: list[float] = [p.fitness for p in population]
+
+        # Find the maximum for numerical stability.
+        max_fitness: float = max(all_fitness)
 
         # Compute the Temperature value (using the current iteration).
         temperature: float = max(0.1, exp(-self.iteration / self._items))
 
-        # Convert the fitness values with the exponential.
+        # Shift by max_fitness so the largest exponent is 0 (exp(0) = 1.0).
+        # Higher fitness yields higher probability (maximization) with zero
+        # overflow risk.
         exp_fitness: list[float] = [
-            exp(-f/temperature) for f in all_fitness
+            exp((f - max_fitness) / temperature) for f in all_fitness
         ]
 
-        # Calculate sum of all fitness.
+        # Calculate sum of all fitness weights.
         sum_fitness: float = fsum(exp_fitness)
 
-        # Get the population size.
-        pop_size: int = len(population)
-
-        # If total fitness is zero (or effectively zero),
-        # fall back to uniform random selection so every
-        # individual has equal chance.
+        # Fallback to uniform random selection if sum_fitness
+        # is effectively zero.
         if isclose(sum_fitness, 0.0, abs_tol=1e-12):
-            # Return a new random list of parents.
             return self._safety_option(population)
         # _end_if_
 
-        # Calculate the selection probabilities of each member
-        # in the population (Boltzmann distribution).
+        # Calculate the selection probabilities (Boltzmann distribution).
         selection_probs: list[float] = [
             f / sum_fitness for f in exp_fitness
         ]
 
+        # Get the population size.
+        pop_size: int = len(population)
+
         # Select the new individuals indexes.
-        index = self.rng.choice(pop_size, size=pop_size, p=selection_probs,
-                                replace=True, shuffle=False)
+        index = self.rng.choice(pop_size,
+                                size=self._resolve_pop_size(pop_size),
+                                p=selection_probs, replace=True, shuffle=False)
 
         # Return the new parents (individuals).
         return [population[i] for i in index]
