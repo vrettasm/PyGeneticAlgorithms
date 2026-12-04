@@ -120,6 +120,57 @@ class SelectionOperator(GeneticOperator):
         """
         # Call the super constructor with the provided initial value.
         super().__init__(probability=selection_probability)
+
+        # Define a local protected variable.
+        self._pop_size: int | None = None
+    # _end_def_
+
+    @property
+    def pop_size(self) -> int | None:
+        """
+        Accessor for the population size.
+
+        :return: (int) or None.
+        """
+        return self._pop_size
+    # _end_def_
+
+    @pop_size.setter
+    def pop_size(self, n_size: int | None) -> None:
+        """
+        Set the target population size. If it is set
+        to None, it means we want to return the same
+        number of chromosomes as the input population.
+
+        :param n_size: (int) the target population size.
+        """
+        # Check if the value is passed correctly.
+        if n_size is not None:
+            # Check for the correct type.
+            if isinstance(n_size, bool) or not isinstance(n_size, int):
+                raise TypeError(f"{self.__class__.__name__}: "
+                                f"Parameter pop_size must be an integer.")
+
+            # Check for the correct range.
+            if n_size <= 0:
+                raise ValueError(f"{self.__class__.__name__}: "
+                                 f"Parameter pop_size must be positive.")
+        # _end_if_
+
+        # Assign the new value.
+        self._pop_size = n_size
+    # _end_def_
+
+    def _resolve_pop_size(self, n_size: int) -> int:
+        """
+        Resolves the population size to an integer value.
+
+        :param n_size: (int) the population size that safeguards
+                       when the pop_size is set to default None.
+
+        :return: the resolved population size.
+        """
+        return n_size if self._pop_size is None else self._pop_size
     # _end_def_
 
     def __init_subclass__(cls, *args, **kwargs) -> None:
