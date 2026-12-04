@@ -129,8 +129,9 @@ class LinearRankSelector(SelectionOperator):
         sorted_population = sorted(population, key=key_sort)
 
         # Select the new individuals (indexes).
-        index = self.rng.choice(pop_size, size=pop_size, p=selection_probs,
-                                replace=True, shuffle=False)
+        index = self.rng.choice(pop_size,
+                                size=self._resolve_pop_size(pop_size),
+                                p=selection_probs, replace=True, shuffle=False)
 
         # Return the new parents (individuals).
         return [sorted_population[i] for i in index]
