@@ -29,7 +29,6 @@ class BoltzmannSelector(SelectionOperator):
         Construct a 'BoltzmannSelector' object with a given probability value.
 
         :param select_probability: (float) in [0, 1].
-
         :param k: constant of the Boltzmann distribution.
         """
         # Call the super constructor with the provided initial value.
