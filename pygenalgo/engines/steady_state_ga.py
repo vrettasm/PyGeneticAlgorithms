@@ -1,7 +1,7 @@
 """ Steady State GA model module. """
 import time
-import heapq
 from math import isclose
+from heapq import nsmallest
 from typing import Optional
 
 # Custom PyGenaAlgo code.
@@ -39,8 +39,11 @@ class SteadyStateGA(GenericGA):
 
         :return: None.
         """
+        # Local reference of the population.
+        _population: list = self.population
+
         # Get the current population size.
-        pop_size: int = len(self.population)
+        pop_size: int = len(_population)
 
         # Get the replacement population size.
         replacement_size: int = len(new_parents)
@@ -52,7 +55,7 @@ class SteadyStateGA(GenericGA):
 
         # Make the replacement directly in the population.
         for i, p in zip(replace_idx, new_parents):
-            self.population[i] = p
+            _population[i] = p
     # _end_def_
 
     def _replace_the_worst(self, new_parents: list):
@@ -66,7 +69,7 @@ class SteadyStateGA(GenericGA):
         :return: None.
         """
         # Local reference of the population.
-        _population = self.population
+        _population: list = self.population
 
         # Get the size of the population.
         pop_size: int = len(_population)
@@ -75,8 +78,8 @@ class SteadyStateGA(GenericGA):
         replacement_size: int = len(new_parents)
 
         # Get the indexes of the chromosomes with the lower fitness value.
-        lower_indices = heapq.nsmallest(replacement_size,range(pop_size),
-                                        key=lambda k: _population[k].fitness)
+        lower_indices = nsmallest(replacement_size,range(pop_size),
+                                  key=lambda k: _population[k].fitness)
 
         # Make the replacement directly in the population.
         for i, p in zip(lower_indices, new_parents, strict=True):
