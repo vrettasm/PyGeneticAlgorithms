@@ -74,6 +74,12 @@ class RunConfig:
     using only the best chromosomes between the offsprings and their parents.
     '''
 
+    # SSGA settings.
+    num_parents: int = 2
+    '''
+    Set the number of parents (steady state GA version only) to two.
+    '''
+
     # Runtime settings.
     parallel: bool = False
     '''
@@ -198,6 +204,7 @@ class RunConfig:
         self._check_int_positive("epochs", self.epochs)
         self._check_int_positive("n_periods", self.n_periods)
         self._check_int_positive("f_max_eval", self.f_max_eval)
+        self._check_int_positive("num_parents", self.num_parents)
 
         # Check float parameters.
         self._check_float_non_negative("f_tol", self.f_tol)
