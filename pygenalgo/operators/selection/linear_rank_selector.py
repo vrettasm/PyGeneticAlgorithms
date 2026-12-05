@@ -130,7 +130,7 @@ class LinearRankSelector(SelectionOperator):
 
         # Select the new individuals (indexes).
         index = self.rng.choice(pop_size,
-                                size=self._resolve_pop_size(pop_size),
+                                size=self._resolve_new_parents(pop_size),
                                 p=selection_probs, replace=True, shuffle=False)
 
         # Return the new parents (individuals).

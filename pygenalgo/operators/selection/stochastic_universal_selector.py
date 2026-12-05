@@ -62,10 +62,10 @@ class StochasticUniversalSelector(SelectionOperator):
         pop_size: int = len(population)
 
         # Resolve the target number of parents to select.
-        target_pop_size: int = self._resolve_pop_size(pop_size)
+        new_parents: int = self._resolve_new_parents(pop_size)
 
         # Distance between pointers.
-        dist_p: float = sum_fitness / target_pop_size
+        dist_p: float = sum_fitness / new_parents
 
         # Get a random number between 0 and dist_p.
         start_0: float = dist_p * self.rng.random()
@@ -73,7 +73,7 @@ class StochasticUniversalSelector(SelectionOperator):
         # Create a generator to calculate the pointers at
         # equal distances 'dist_p' starting from 'start_0'.
         pointers: Generator[float, None, None] = (
-            start_0 + i*dist_p for i in range(target_pop_size)
+            start_0 + i*dist_p for i in range(new_parents)
         )
 
         # Compute the cumulative sum of the fitness values.
