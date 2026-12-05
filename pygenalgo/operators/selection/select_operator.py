@@ -122,25 +122,25 @@ class SelectionOperator(GeneticOperator):
         super().__init__(probability=selection_probability)
 
         # Define a local protected variable.
-        self._new_parents: int | None = None
+        self._num_parents: int | None = None
     # _end_def_
 
     @property
-    def new_parents(self) -> int | None:
+    def num_parents(self) -> int | None:
         """
-        Accessor for the new parents size.
+        Accessor for the number of parents.
 
         :return: (int) or None.
         """
-        return self._new_parents
+        return self._num_parents
     # _end_def_
 
-    @new_parents.setter
-    def new_parents(self, n_size: int | None) -> None:
+    @num_parents.setter
+    def num_parents(self, n_size: int | None) -> None:
         """
-        Set the new parents size. If it is set to None
+        Set the number of parents. If it is set to None
         it means we want to select the same number of
-        chromosomes as the input population.
+        parents (chromosomes) as the input population.
 
         :param n_size: (int) the new parents size.
         """
@@ -149,21 +149,21 @@ class SelectionOperator(GeneticOperator):
             # Check for the correct type.
             if isinstance(n_size, bool) or not isinstance(n_size, int):
                 raise TypeError(f"{self.__class__.__name__}: "
-                                f"Parameter new_parents must be an integer.")
+                                f"Parameter num_parents must be an integer.")
 
             # Check for the correct range.
             if n_size <= 0:
                 raise ValueError(f"{self.__class__.__name__}: "
-                                 f"Parameter new_parents must be positive.")
+                                 f"Parameter num_parents must be positive.")
         # _end_if_
 
         # Assign the new value.
-        self._new_parents = n_size
+        self._num_parents = n_size
     # _end_def_
 
-    def _resolve_new_parents(self, n_size: int) -> int:
+    def _resolve_num_parents(self, n_size: int) -> int:
         """
-        Resolves the new parents that will be selected
+        Resolves the number of parents that will be returned
         by the selection methods.
 
         :param n_size: (int) the new parents size that
@@ -172,7 +172,7 @@ class SelectionOperator(GeneticOperator):
 
         :return: the resolved new parents size.
         """
-        return n_size if self._new_parents is None else self._new_parents
+        return n_size if self._num_parents is None else self._num_parents
     # _end_def_
 
     def __init_subclass__(cls, *args, **kwargs) -> None:
@@ -250,7 +250,7 @@ class SelectionOperator(GeneticOperator):
 
         # Select all individual indices with equal probability: 1/n_size.
         random_index = self.rng.choice(n_size,
-                                       size=self._resolve_new_parents(n_size),
+                                       size=self._resolve_num_parents(n_size),
                                        replace=True, shuffle=False)
         # Return the new parents.
         return [population[i] for i in random_index]

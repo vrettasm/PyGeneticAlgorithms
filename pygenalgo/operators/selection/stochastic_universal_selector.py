@@ -62,7 +62,7 @@ class StochasticUniversalSelector(SelectionOperator):
         pop_size: int = len(population)
 
         # Resolve the target number of parents to select.
-        num_parents: int = self._resolve_new_parents(pop_size)
+        num_parents: int = self._resolve_num_parents(pop_size)
 
         # Distance between the pointers.
         dist_p: float = sum_fitness / num_parents

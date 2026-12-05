@@ -70,7 +70,7 @@ class TournamentSelector(SelectionOperator):
         pop_size: int = len(population)
 
         # Resolve the target number of parents to select.
-        new_parents: int = self._resolve_new_parents(pop_size)
+        num_parents: int = self._resolve_num_parents(pop_size)
 
         # Local copy of random choice.
         random_choice = self.rng.choice
@@ -83,17 +83,20 @@ class TournamentSelector(SelectionOperator):
         contestants: NDArray = np_array([
             random_choice(pop_size, size=n_contestants,
                           replace=False, shuffle=False)
-            for _ in range(new_parents)
+            for _ in range(num_parents)
         ], dtype=int)
 
         # Define the key.
         key_sort: Callable = attrgetter("fitness")
 
-        # Return the new parents.
-        return [
+        # Extract the new individuals.
+        new_parents: list[Chromosome] = [
             max((population[k] for k in row), key=key_sort)
             for row in contestants
         ]
+
+        # Return the new parents.
+        return new_parents
     # _end_def_
 
 # _end_class_
