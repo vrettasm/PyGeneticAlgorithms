@@ -86,7 +86,7 @@ class SteadyStateGA(GenericGA):
             _population[i] = p
     # _end_def_
 
-    def replacement_policy(self, new_parents: list, mode: str = "random") -> None:
+    def apply_replacement(self, new_parents: list, mode: str = "random") -> None:
         """
         Applies the replacement policy of the new parents directly in the population.
 
@@ -202,7 +202,7 @@ class SteadyStateGA(GenericGA):
                                self.__class__.__name__, i + 1)
 
                 # Update the old population with the new parents.
-                self.replacement_policy(new_parents, mode="worst")
+                self.apply_replacement(new_parents, mode="worst")
 
                 # Final update the mean and std in the dictionary.
                 avg_fitness_0, _ = self.update_stats(self.population_fitness())
@@ -217,7 +217,7 @@ class SteadyStateGA(GenericGA):
             # _end_if_
 
             # Update the old population with the new parents.
-            self.replacement_policy(new_parents, mode="worst")
+            self.apply_replacement(new_parents, mode="worst")
 
             # Update the fitness list to ensure consistency.
             fit_list_i = self.population_fitness()
