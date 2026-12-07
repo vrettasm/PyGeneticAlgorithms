@@ -2,6 +2,7 @@ import unittest
 from dataclasses import is_dataclass
 from pygenalgo.engines.generic_ga import RunConfig
 
+
 class TestRunConfig(unittest.TestCase):
 
     def test_is_frozen(self) -> None:
@@ -34,6 +35,8 @@ class TestRunConfig(unittest.TestCase):
         self.assertIsNone(config.f_tol)
         self.assertIsNone(config.f_max_eval)
         self.assertFalse(config.allow_migration)
+        self.assertEqual(config.num_parents, 2)
+        self.assertEqual(config.replacement_policy, "mixed")
     # _end_def_
 
     def test_custom_values(self) -> None:
@@ -53,7 +56,9 @@ class TestRunConfig(unittest.TestCase):
             f_tol=0.001,
             f_max_eval=1000,
             only_the_best=True,
-            allow_migration=True
+            allow_migration=True,
+            num_parents=4,
+            replacement_policy="worst",
         )
 
         self.assertEqual(config.epochs, 50)
@@ -67,6 +72,14 @@ class TestRunConfig(unittest.TestCase):
         self.assertEqual(config.f_tol, 0.001)
         self.assertEqual(config.f_max_eval, 1000)
         self.assertTrue(config.allow_migration)
+        self.assertEqual(config.num_parents, 4)
+        self.assertEqual(config.replacement_policy, "worst")
+
+        # Verify all allowed replacement policies initialize cleanly.
+        for policy in ("random", "mixed", "worst"):
+            with self.subTest(replacement_policy=policy):
+                cfg = RunConfig(replacement_policy=policy)
+                self.assertEqual(cfg.replacement_policy, policy)
     # _end_def_
 
     def test_wrong_values(self) -> None:
@@ -81,6 +94,15 @@ class TestRunConfig(unittest.TestCase):
         with self.assertRaises(ValueError):
             _ = RunConfig(f_tol=-0.1)
 
+        with self.assertRaises(ValueError):
+            _ = RunConfig(replacement_policy="invalid_policy")
+
+        with self.assertRaises(ValueError):
+            _ = RunConfig(replacement_policy="")
+
+        with self.assertRaises(ValueError):
+            _ = RunConfig(replacement_policy="RANDOM")
+
         with self.assertRaises(TypeError):
             _ = RunConfig(epochs=5.0)
 
@@ -92,9 +114,16 @@ class TestRunConfig(unittest.TestCase):
 
         with self.assertRaises(TypeError):
             _ = RunConfig(shuffle=10)
+
+        with self.assertRaises(TypeError):
+            _ = RunConfig(replacement_policy=123)  # type: ignore[arg-type]
+
+        with self.assertRaises(TypeError):
+            _ = RunConfig(replacement_policy=None) # type: ignore[arg-type]
     # _end_def_
 
 # _end_class_
+
 
 if __name__ == '__main__':
     unittest.main()
