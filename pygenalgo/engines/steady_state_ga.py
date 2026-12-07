@@ -108,7 +108,7 @@ class SteadyStateGA(GenericGA):
             self._replace_at_random(new_parents)
     # _end_def_
 
-    def apply_replacement(self, new_parents: list, mode: str = "mixed") -> None:
+    def _apply_replacement(self, new_parents: list, mode: str = "mixed") -> None:
         """
         Applies the replacement policy of the new parents directly in the population.
 
@@ -118,10 +118,7 @@ class SteadyStateGA(GenericGA):
 
         :return: None.
         """
-        try:
-            self.policies[mode](new_parents)
-        except KeyError as unknown_key:
-            raise ValueError(f"Unknown replacement policy: {mode}") from unknown_key
+        self.policies[mode](new_parents)
     # _end_def_
 
     def run(self, config: Optional[RunConfig] = None) -> None:
@@ -215,8 +212,8 @@ class SteadyStateGA(GenericGA):
                                self.__class__.__name__, i + 1)
 
                 # Update the current population with the new parents.
-                self.apply_replacement(new_parents,
-                                       mode=config.replacement_policy)
+                self._apply_replacement(new_parents,
+                                        mode=config.replacement_policy)
 
                 # Final update the mean and std in the dictionary.
                 avg_fitness_0, _ = self.update_stats(self.population_fitness())
@@ -231,8 +228,8 @@ class SteadyStateGA(GenericGA):
             # _end_if_
 
             # Update the current population with the new parents.
-            self.apply_replacement(new_parents,
-                                   mode=config.replacement_policy)
+            self._apply_replacement(new_parents,
+                                    mode=config.replacement_policy)
 
             # Update the fitness list to ensure consistency.
             fit_list_i = self.population_fitness()
