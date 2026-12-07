@@ -154,8 +154,7 @@ class SteadyStateGA(GenericGA):
 
         elif num_parents > pop_size:
             raise ValueError(f"{self.__class__.__name__}: "
-                             "num_parents must be <= pop_size, or None."
-            )
+                             "num_parents must be <= pop_size, or None.")
         # _end_if_
 
         # Update the selector operator with the
