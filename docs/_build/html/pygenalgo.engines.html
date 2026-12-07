@@ -197,7 +197,6 @@
 </ul>
 </li>
 <li class="toctree-l6"><a class="reference internal" href="#pygenalgo.engines.steady_state_ga.SteadyStateGA"><code class="docutils literal notranslate"><span class="pre">SteadyStateGA</span></code></a><ul>
-<li class="toctree-l7"><a class="reference internal" href="#pygenalgo.engines.steady_state_ga.SteadyStateGA.apply_replacement"><code class="docutils literal notranslate"><span class="pre">SteadyStateGA.apply_replacement()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="#pygenalgo.engines.steady_state_ga.SteadyStateGA.fitness_func"><code class="docutils literal notranslate"><span class="pre">SteadyStateGA.fitness_func</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="#pygenalgo.engines.steady_state_ga.SteadyStateGA.population"><code class="docutils literal notranslate"><span class="pre">SteadyStateGA.population</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="#pygenalgo.engines.steady_state_ga.SteadyStateGA.run"><code class="docutils literal notranslate"><span class="pre">SteadyStateGA.run()</span></code></a></li>
@@ -843,7 +842,7 @@ the fitness function.</p></li>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="pygenalgo.engines.generic_ga.GenericGA.rng_GA">
-<span class="sig-name descname"><span class="pre">rng_GA</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Generator</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Generator(PCG64)</span> <span class="pre">at</span> <span class="pre">0x1087D5EE0</span></em><a class="headerlink" href="#pygenalgo.engines.generic_ga.GenericGA.rng_GA" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">rng_GA</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Generator</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Generator(PCG64)</span> <span class="pre">at</span> <span class="pre">0x107C39EE0</span></em><a class="headerlink" href="#pygenalgo.engines.generic_ga.GenericGA.rng_GA" title="Link to this definition"></a></dt>
 <dd><p>Random Number Generator for the whole class.</p>
 </dd></dl>
 
@@ -1652,23 +1651,6 @@ the current average fitness and spread of the population.</p>
 which at each iteration (epoch) only two (or possible more) parents are selected
 for reproduction (crossover and mutation).</p>
 </div></blockquote>
-<dl class="py method">
-<dt class="sig sig-object py" id="pygenalgo.engines.steady_state_ga.SteadyStateGA.apply_replacement">
-<span class="sig-name descname"><span class="pre">apply_replacement</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_parents</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'mixed'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/pygenalgo/engines/steady_state_ga.html#SteadyStateGA.apply_replacement"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pygenalgo.engines.steady_state_ga.SteadyStateGA.apply_replacement" title="Link to this definition"></a></dt>
-<dd><p>Applies the replacement policy of the new parents directly in the population.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>new_parents</strong> – list of chromosome.</p></li>
-<li><p><strong>mode</strong> – (str) the mode of the replacement policy.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>None.</p>
-</dd>
-</dl>
-</dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="pygenalgo.engines.steady_state_ga.SteadyStateGA.fitness_func">
 <span class="sig-name descname"><span class="pre">fitness_func</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Callable</span></em><a class="headerlink" href="#pygenalgo.engines.steady_state_ga.SteadyStateGA.fitness_func" title="Link to this definition"></a></dt>
