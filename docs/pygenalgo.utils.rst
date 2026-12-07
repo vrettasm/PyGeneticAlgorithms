@@ -23,7 +23,7 @@ pygenalgo.utils.utilities module
 pygenalgo.utils.island\_manager module
 --------------------------------------
 
-.. automodule:: pygenalgo.engines.island_manager
+.. automodule:: pygenalgo.utils.island_manager
    :members:
    :undoc-members:
    :show-inheritance:
