@@ -53,7 +53,7 @@ class SteadyStateGA(GenericGA):
                                       size=replacement_size,
                                       replace=False)
 
-        # Make the replacement directly in the population.
+        # Make the replacement directly in-place.
         for i, p in zip(replace_idx, new_parents):
             _population[i] = p
     # _end_def_
