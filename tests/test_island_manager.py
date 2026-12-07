@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import MagicMock
 
-from pygenalgo.engines.island_manager import IslandManager
+from utils.island_manager import IslandManager
 from pygenalgo.operators.genetic_operator import GeneticOperator
 
 
