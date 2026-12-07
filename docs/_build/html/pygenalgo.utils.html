@@ -504,7 +504,17 @@
 <li class="toctree-l6"><a class="reference internal" href="#pygenalgo.utils.utilities.two_indices_fast"><code class="docutils literal notranslate"><span class="pre">two_indices_fast()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l5"><a class="reference internal" href="#pygenalgo-utils-island-manager-module">pygenalgo.utils.island_manager module</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#module-pygenalgo.utils.island_manager">pygenalgo.utils.island_manager module</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#pygenalgo.utils.island_manager.IslandManager"><code class="docutils literal notranslate"><span class="pre">IslandManager</span></code></a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#pygenalgo.utils.island_manager.IslandManager.get_all_counters"><code class="docutils literal notranslate"><span class="pre">IslandManager.get_all_counters()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="#pygenalgo.utils.island_manager.IslandManager.idx"><code class="docutils literal notranslate"><span class="pre">IslandManager.idx</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="#pygenalgo.utils.island_manager.IslandManager.operator"><code class="docutils literal notranslate"><span class="pre">IslandManager.operator</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="#pygenalgo.utils.island_manager.IslandManager.operators_list"><code class="docutils literal notranslate"><span class="pre">IslandManager.operators_list</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="#pygenalgo.utils.island_manager.IslandManager.reset_island_counters"><code class="docutils literal notranslate"><span class="pre">IslandManager.reset_island_counters()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l5"><a class="reference internal" href="#module-pygenalgo.utils">Module contents</a></li>
 </ul>
 </li>
@@ -897,8 +907,79 @@ values to be sorted in ascending order.</p></li>
 </dd></dl>
 
 </section>
-<section id="pygenalgo-utils-island-manager-module">
-<h2>pygenalgo.utils.island_manager module<a class="headerlink" href="#pygenalgo-utils-island-manager-module" title="Link to this heading"></a></h2>
+<section id="module-pygenalgo.utils.island_manager">
+<span id="pygenalgo-utils-island-manager-module"></span><h2>pygenalgo.utils.island_manager module<a class="headerlink" href="#module-pygenalgo.utils.island_manager" title="Link to this heading"></a></h2>
+<p>Island manager module.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pygenalgo.utils.island_manager.IslandManager">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pygenalgo.utils.island_manager.</span></span><span class="sig-name descname"><span class="pre">IslandManager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operators</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="pygenalgo.operators.html#pygenalgo.operators.genetic_operator.GeneticOperator" title="pygenalgo.operators.genetic_operator.GeneticOperator"><span class="pre">GeneticOperator</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pygenalgo/utils/island_manager.html#IslandManager"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pygenalgo.utils.island_manager.IslandManager" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Island manager class is used to manage the operators in the IslandModelGA.
+It helps by keeping all the relevant operators in one list and then using
+an index (idx), that is assigned uniquely to each island, to perform  the
+correct operation.</p>
+<p>The supported operators are: IslandMutator, IslandSelector, IslandCrossover.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pygenalgo.utils.island_manager.IslandManager.get_all_counters">
+<span class="sig-name descname"><span class="pre">get_all_counters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="_modules/pygenalgo/utils/island_manager.html#IslandManager.get_all_counters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pygenalgo.utils.island_manager.IslandManager.get_all_counters" title="Link to this definition"></a></dt>
+<dd><p>Accessor (getter) of the application counter from all
+the internal mutators. This is mostly to verify that
+everything is working as expected.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>a dictionary with the counter calls for all
+genetic operator methods.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygenalgo.utils.island_manager.IslandManager.idx">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">idx</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#pygenalgo.utils.island_manager.IslandManager.idx" title="Link to this definition"></a></dt>
+<dd><p>Accessor (getter) of the genetic operator index.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the index of the genetic operator.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygenalgo.utils.island_manager.IslandManager.operator">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">operator</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="pygenalgo.operators.html#pygenalgo.operators.genetic_operator.GeneticOperator" title="pygenalgo.operators.genetic_operator.GeneticOperator"><span class="pre">GeneticOperator</span></a></em><a class="headerlink" href="#pygenalgo.utils.island_manager.IslandManager.operator" title="Link to this definition"></a></dt>
+<dd><p>Shortcut for the return of the genetic
+operator at position idx.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the GeneticOperator at idx.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygenalgo.utils.island_manager.IslandManager.operators_list">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">operators_list</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="pygenalgo.operators.html#pygenalgo.operators.genetic_operator.GeneticOperator" title="pygenalgo.operators.genetic_operator.GeneticOperator"><span class="pre">GeneticOperator</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#pygenalgo.utils.island_manager.IslandManager.operators_list" title="Link to this definition"></a></dt>
+<dd><p>Accessor (getter) of the genetic operator list.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the operators list.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pygenalgo.utils.island_manager.IslandManager.reset_island_counters">
+<span class="sig-name descname"><span class="pre">reset_island_counters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/pygenalgo/utils/island_manager.html#IslandManager.reset_island_counters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pygenalgo.utils.island_manager.IslandManager.reset_island_counters" title="Link to this definition"></a></dt>
+<dd><p>Resets the internal genetic operators counters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 <section id="module-pygenalgo.utils">
 <span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-pygenalgo.utils" title="Link to this heading"></a></h2>

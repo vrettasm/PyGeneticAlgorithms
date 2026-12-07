@@ -501,7 +501,17 @@
 <li class="toctree-l6"><a class="reference internal" href="pygenalgo.utils.html#pygenalgo.utils.utilities.two_indices_fast"><code class="docutils literal notranslate"><span class="pre">two_indices_fast()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l5"><a class="reference internal" href="pygenalgo.utils.html#pygenalgo-utils-island-manager-module">pygenalgo.utils.island_manager module</a></li>
+<li class="toctree-l5"><a class="reference internal" href="pygenalgo.utils.html#module-pygenalgo.utils.island_manager">pygenalgo.utils.island_manager module</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager"><code class="docutils literal notranslate"><span class="pre">IslandManager</span></code></a><ul>
+<li class="toctree-l7"><a class="reference internal" href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager.get_all_counters"><code class="docutils literal notranslate"><span class="pre">IslandManager.get_all_counters()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager.idx"><code class="docutils literal notranslate"><span class="pre">IslandManager.idx</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager.operator"><code class="docutils literal notranslate"><span class="pre">IslandManager.operator</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager.operators_list"><code class="docutils literal notranslate"><span class="pre">IslandManager.operators_list</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager.reset_island_counters"><code class="docutils literal notranslate"><span class="pre">IslandManager.reset_island_counters()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l5"><a class="reference internal" href="pygenalgo.utils.html#module-pygenalgo.utils">Module contents</a></li>
 </ul>
 </li>
@@ -862,13 +872,15 @@
 </li>
       <li><a href="pygenalgo.genome.html#pygenalgo.genome.gene.Gene">Gene (class in pygenalgo.genome.gene)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA">GenericGA (class in pygenalgo.engines.generic_ga)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="pygenalgo.operators.html#pygenalgo.operators.genetic_operator.GeneticOperator">GeneticOperator (class in pygenalgo.operators.genetic_operator)</a>
 </li>
       <li><a href="pygenalgo.genome.html#pygenalgo.genome.chromosome.Chromosome.genome">genome (pygenalgo.genome.chromosome.Chromosome property)</a>
+</li>
+      <li><a href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager.get_all_counters">get_all_counters() (pygenalgo.utils.island_manager.IslandManager method)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -894,6 +906,8 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="pygenalgo.utils.html#pygenalgo.utils.auxiliary.SubPopulation.id">id (pygenalgo.utils.auxiliary.SubPopulation property)</a>
 </li>
+      <li><a href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager.idx">idx (pygenalgo.utils.island_manager.IslandManager property)</a>
+</li>
       <li><a href="pygenalgo.operators.html#pygenalgo.operators.genetic_operator.GeneticOperator.inc_counter">inc_counter() (pygenalgo.operators.genetic_operator.GeneticOperator method)</a>
 </li>
       <li><a href="pygenalgo.operators.html#pygenalgo.operators.genetic_operator.increase_counter">increase_counter() (in module pygenalgo.operators.genetic_operator)</a>
@@ -911,6 +925,8 @@
       <li><a href="pygenalgo.genome.html#pygenalgo.genome.gene.Gene.is_valid">is_valid (pygenalgo.genome.gene.Gene property)</a>
 </li>
       <li><a href="pygenalgo.operators.crossover.html#pygenalgo.operators.crossover.island_crossover.IslandCrossover">IslandCrossover (class in pygenalgo.operators.crossover.island_crossover)</a>
+</li>
+      <li><a href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager">IslandManager (class in pygenalgo.utils.island_manager)</a>
 </li>
       <li><a href="pygenalgo.engines.html#pygenalgo.engines.island_model_ga.IslandModelGA">IslandModelGA (class in pygenalgo.engines.island_model_ga)</a>
 </li>
@@ -1106,6 +1122,8 @@
 </li>
         <li><a href="pygenalgo.utils.html#module-pygenalgo.utils.auxiliary">pygenalgo.utils.auxiliary</a>
 </li>
+        <li><a href="pygenalgo.utils.html#module-pygenalgo.utils.island_manager">pygenalgo.utils.island_manager</a>
+</li>
         <li><a href="pygenalgo.utils.html#module-pygenalgo.utils.utilities">pygenalgo.utils.utilities</a>
 </li>
       </ul></li>
@@ -1209,6 +1227,10 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager.operator">operator (pygenalgo.utils.island_manager.IslandManager property)</a>
+</li>
+      <li><a href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager.operators_list">operators_list (pygenalgo.utils.island_manager.IslandManager property)</a>
+</li>
       <li><a href="pygenalgo.operators.crossover.html#pygenalgo.operators.crossover.order_crossover.OrderCrossover">OrderCrossover (class in pygenalgo.operators.crossover.order_crossover)</a>
 </li>
   </ul></td>
@@ -1461,8 +1483,6 @@
         <li><a href="pygenalgo.operators.crossover.html#module-pygenalgo.operators.crossover.single_point_crossover">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     pygenalgo.operators.crossover.uniform_crossover
 
@@ -1470,6 +1490,8 @@
         <li><a href="pygenalgo.operators.crossover.html#module-pygenalgo.operators.crossover.uniform_crossover">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     pygenalgo.operators.genetic_operator
 
@@ -1737,6 +1759,13 @@
 </li>
       </ul></li>
       <li>
+    pygenalgo.utils.island_manager
+
+      <ul>
+        <li><a href="pygenalgo.utils.html#module-pygenalgo.utils.island_manager">module</a>
+</li>
+      </ul></li>
+      <li>
     pygenalgo.utils.utilities
 
       <ul>
@@ -1793,6 +1822,8 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="pygenalgo.utils.html#pygenalgo.utils.island_manager.IslandManager.reset_island_counters">reset_island_counters() (pygenalgo.utils.island_manager.IslandManager method)</a>
+</li>
       <li><a href="pygenalgo.operators.migration.html#pygenalgo.operators.migration.ring_migration.RingMigration">RingMigration (class in pygenalgo.operators.migration.ring_migration)</a>
 </li>
       <li><a href="pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.rng">rng (pygenalgo.engines.generic_ga.GenericGA property)</a>
