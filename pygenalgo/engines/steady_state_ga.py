@@ -120,8 +120,8 @@ class SteadyStateGA(GenericGA):
         """
         try:
             self.policies[mode](new_parents)
-        except KeyError:
-            raise ValueError(f"Unknown replacement policy: {mode}")
+        except KeyError as unknown_key:
+            raise ValueError(f"Unknown replacement policy: {mode}") from unknown_key
     # _end_def_
 
     def run(self, config: Optional[RunConfig] = None) -> None:
