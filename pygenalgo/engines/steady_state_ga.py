@@ -30,7 +30,7 @@ class SteadyStateGA(GenericGA):
         super().__init__(**kwargs)
 
         # Dictionary with replacement policies.
-        self.policies: dict[str, Callable[[list], None]] = {
+        self._apply_replacement: dict[str, Callable[[list], None]] = {
             "random": self._replace_at_random,
             "worst": self._replace_the_worst,
             "mixed": self._replace_mixed,
@@ -106,19 +106,6 @@ class SteadyStateGA(GenericGA):
             self._replace_the_worst(new_parents)
         else:
             self._replace_at_random(new_parents)
-    # _end_def_
-
-    def _apply_replacement(self, new_parents: list, mode: str = "mixed") -> None:
-        """
-        Applies the replacement policy of the new parents directly in the population.
-
-        :param new_parents: list of chromosome.
-
-        :param mode: (str) the mode of the replacement policy.
-
-        :return: None.
-        """
-        self.policies[mode](new_parents)
     # _end_def_
 
     def run(self, config: Optional[RunConfig] = None) -> None:
@@ -212,8 +199,7 @@ class SteadyStateGA(GenericGA):
                                self.__class__.__name__, i + 1)
 
                 # Update the current population with the new parents.
-                self._apply_replacement(new_parents,
-                                        mode=config.replacement_policy)
+                self._apply_replacement[config.replacement_policy](new_parents)
 
                 # Final update the mean and std in the dictionary.
                 avg_fitness_0, _ = self.update_stats(self.population_fitness())
@@ -228,8 +214,7 @@ class SteadyStateGA(GenericGA):
             # _end_if_
 
             # Update the current population with the new parents.
-            self._apply_replacement(new_parents,
-                                    mode=config.replacement_policy)
+            self._apply_replacement[config.replacement_policy](new_parents)
 
             # Update the fitness list to ensure consistency.
             fit_list_i = self.population_fitness()
