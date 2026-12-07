@@ -20,12 +20,15 @@ iteration (or epoch).
 - An **IslandModelGA** class offers a new genetic operator (MigrationOperator), which allows for periodic migration
 of the best individuals among the (co-evolving) different island populations. The island populations are coevolving
 in parallel using separate CPUs.
-- A brand new **MultiObjectiveGA** class is added that allows the user to solve more complex multiobjective optimization
-problems. The major difference in the new class is that the fitness function is expected to return a tuple with all the
-objective function values, e.g. (fx1, fx2, ..., fxn) rather a single function value fx. Note, that if the problem has
-additional constraints to satisfy, as is usually the case, they should be summed in one 'penalty' variable and included
-in the tuple _before_ any other objective value i.e. (sum_penalty, fx1, fx2, ..., fxn). This way, when the chromosomes
-are sorted those that minimize all constraints (sum_penalty == 0) will be placed higher in the rank.
+- A **MultiObjectiveGA** class that allows the user to solve more complex multiobjective optimization problems.
+The major difference in the new class is that the fitness function is expected to return a tuple with all the objective 
+function values, e.g. (fx1, fx2, ..., fxn) rather a single function value fx. Note, that if the problem has additional
+constraints to satisfy, as is usually the case, they should be summed in one 'penalty' variable and included in the tuple
+_before_ any other objective value i.e. (sum_penalty, fx1, fx2, ..., fxn). This way, when the chromosomes are sorted those
+that minimize all constraints (sum_penalty == 0) will be placed higher in the rank.
+- A brand new **SteadyStateGA** class is added that allows for a specific number of new offsprings to be generated and
+added in the population replacing either randomly, or the worst individuals. This is controlled by a replacement policy
+that is included in the RunConfig class.
 
 For computationally expensive fitness functions the StandardGA and MultiObjectiveGA classes provide the option of
 parallel evaluation (of the individual chromosomes), by setting in the method run(..., parallel=True). However, for
@@ -34,13 +37,8 @@ close the parallel pool). So the default setting here is "parallel=False". Regar
 in parallel mode by definition.
 
   > **NEWS**:
-  > The latest release includes four additional migration operators:
-  > 1. Random-graph,
-  > 2. Star-connected,
-  > 3. Fully-connected.
-  > 4. Hypercube.
-  > 
-  > In addition, the MetaMigrator has been update with all the new policies.
+  > The latest release will include a new engine:
+  > 1. SteadyStateGA
   >
 
 The current implementation provides (out of the box) a wide variety of genetic operators, including:
