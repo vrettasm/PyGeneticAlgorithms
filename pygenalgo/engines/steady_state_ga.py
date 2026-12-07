@@ -2,7 +2,7 @@
 import time
 from math import isclose
 from heapq import nsmallest
-from typing import Optional
+from typing import Optional, Callable
 
 # Custom PyGenaAlgo code.
 from pygenalgo.engines import logger
@@ -28,6 +28,13 @@ class SteadyStateGA(GenericGA):
         """
         # Call the super constructor with all the input parameters.
         super().__init__(**kwargs)
+
+        # Dictionary with replacement policies.
+        self.policies: dict[str, Callable[[list], None]] = {
+            "random": self._replace_at_random,
+            "worst": self._replace_the_worst,
+            "mixed": self._replace_mixed,
+        }
     # _end_def_
 
     def _replace_at_random(self, new_parents: list)-> None:
@@ -49,12 +56,12 @@ class SteadyStateGA(GenericGA):
         replacement_size: int = len(new_parents)
 
         # Select randomly with equal probability.
-        replace_idx = self.rng.choice(pop_size,
-                                      size=replacement_size,
-                                      replace=False)
+        replace_idx = self.rng_GA.choice(pop_size,
+                                         size=replacement_size,
+                                         replace=False)
 
         # Make the replacement directly in-place.
-        for i, p in zip(replace_idx, new_parents):
+        for i, p in zip(replace_idx, new_parents, strict=True):
             _population[i] = p
     # _end_def_
 
@@ -86,7 +93,22 @@ class SteadyStateGA(GenericGA):
             _population[i] = p
     # _end_def_
 
-    def apply_replacement(self, new_parents: list, mode: str = "random") -> None:
+    def _replace_mixed(self, new_parents: list):
+        """
+        This policy calls randomly one of the other
+        implemented versions with equal probability.
+
+        :param new_parents: the list of new parents.
+
+        :return: None.
+        """
+        if self.rng_GA.random() < 0.5:
+            self._replace_the_worst(new_parents)
+        else:
+            self._replace_at_random(new_parents)
+    # _end_def_
+
+    def apply_replacement(self, new_parents: list, mode: str = "mixed") -> None:
         """
         Applies the replacement policy of the new parents directly in the population.
 
@@ -96,18 +118,10 @@ class SteadyStateGA(GenericGA):
 
         :return: None.
         """
-        # Check mode "random".
-        if mode == "random":
-            self._replace_at_random(new_parents)
-            return
-
-        # Check mode "worst".
-        if mode == "worst":
-            self._replace_the_worst(new_parents)
-            return
-
-        # If we get here raise an error.
-        raise ValueError(f"Unknown replace policy: {mode}")
+        try:
+            self.policies[mode](new_parents)
+        except KeyError:
+            raise ValueError(f"Unknown replacement policy: {mode}")
     # _end_def_
 
     def run(self, config: Optional[RunConfig] = None) -> None:
@@ -202,7 +216,7 @@ class SteadyStateGA(GenericGA):
                                self.__class__.__name__, i + 1)
 
                 # Update the old population with the new parents.
-                self.apply_replacement(new_parents, mode="worst")
+                self.apply_replacement(new_parents)
 
                 # Final update the mean and std in the dictionary.
                 avg_fitness_0, _ = self.update_stats(self.population_fitness())
@@ -217,7 +231,7 @@ class SteadyStateGA(GenericGA):
             # _end_if_
 
             # Update the old population with the new parents.
-            self.apply_replacement(new_parents, mode="worst")
+            self.apply_replacement(new_parents)
 
             # Update the fitness list to ensure consistency.
             fit_list_i = self.population_fitness()
