@@ -54,6 +54,8 @@ class PartiallyMappedCrossover(CrossoverOperator):
 
         :return: child1 and child2 (as Chromosomes).
         """
+        # pylint: disable=R0912,R0914
+
         # If the crossover probability is higher than a uniformly
         # random value and the parents aren't identical apply the
         # changes.
