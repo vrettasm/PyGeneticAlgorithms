@@ -667,6 +667,54 @@
         <span class="p">)</span>
     <span class="c1"># _end_def_</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_calculate_mutation_delta</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">old_value</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+                                  <span class="n">xl</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">xu</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Helper method to calculate the polynomial mutation</span>
+<span class="sd">        perturbation factor (delta_q).</span>
+
+<span class="sd">        :param old_value: (float).</span>
+<span class="sd">        :param xl: (float).</span>
+<span class="sd">        :param xu: (float).</span>
+<span class="sd">        :return: (float).</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Compute the span.</span>
+        <span class="n">bound_span</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">xu</span> <span class="o">-</span> <span class="n">xl</span>
+
+        <span class="c1"># Quick exit:</span>
+        <span class="c1"># Prevent division by zero if bounds match.</span>
+        <span class="k">if</span> <span class="n">bound_span</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mf">0.0</span>
+        <span class="c1"># _end_if_</span>
+
+        <span class="c1"># Extract the model parameter.</span>
+        <span class="n">eta_pm</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="c1"># Generate a random number in [0, 1).</span>
+        <span class="n">rand_u</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span>
+
+        <span class="c1"># Mutation power value.</span>
+        <span class="n">m_power</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">eta_pm</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">rand_u</span> <span class="o">&lt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+            <span class="c1"># Normalize variable to [0, 1] distance to bounds.</span>
+            <span class="n">delta1</span> <span class="o">=</span> <span class="p">(</span><span class="n">old_value</span> <span class="o">-</span> <span class="n">xl</span><span class="p">)</span> <span class="o">/</span> <span class="n">bound_span</span>
+            <span class="n">base_ratio</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">delta1</span>
+            <span class="n">val</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">rand_u</span> <span class="o">+</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">rand_u</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">base_ratio</span> <span class="o">**</span> <span class="p">(</span><span class="n">eta_pm</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">))</span>
+
+            <span class="c1"># Return delta (the perturbation factor).</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">val</span> <span class="o">**</span> <span class="n">m_power</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span>
+        <span class="c1"># _end_if_</span>
+
+        <span class="c1"># Normalize variable to [0, 1] distance to bounds.</span>
+        <span class="n">delta2</span> <span class="o">=</span> <span class="p">(</span><span class="n">xu</span> <span class="o">-</span> <span class="n">old_value</span><span class="p">)</span> <span class="o">/</span> <span class="n">bound_span</span>
+        <span class="n">base_ratio</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">delta2</span>
+        <span class="n">val</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">rand_u</span><span class="p">)</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">rand_u</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">base_ratio</span> <span class="o">**</span> <span class="p">(</span><span class="n">eta_pm</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">))</span>
+
+        <span class="c1"># Return delta (the perturbation factor).</span>
+        <span class="k">return</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="p">(</span><span class="n">val</span> <span class="o">**</span> <span class="n">m_power</span><span class="p">)</span>
+    <span class="c1"># _end_def_</span>
+
 <div class="viewcode-block" id="PolynomialMutator.mutate">
 <a class="viewcode-back" href="../../../../pygenalgo.operators.mutation.html#pygenalgo.operators.mutation.polynomial_mutator.PolynomialMutator.mutate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">mutate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">individual</span><span class="p">:</span> <span class="n">Chromosome</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -681,53 +729,25 @@
         <span class="c1"># If the mutation probability is higher than</span>
         <span class="c1"># a uniformly random value, make the changes.</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_operator_applicable</span><span class="p">():</span>
-            <span class="c1"># Get the size of the chromosome.</span>
-            <span class="n">n_genes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">individual</span><span class="p">)</span>
+            <span class="c1"># Select a random position in the chromosome.</span>
+            <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">individual</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
-            <span class="c1"># Extract the variables from the placeholder.</span>
-            <span class="n">eta_pm</span><span class="p">,</span> <span class="n">x_lower</span><span class="p">,</span> <span class="n">x_upper</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span>
-
-            <span class="c1"># Select a random position in the genome.</span>
-            <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">n_genes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
-
-            <span class="c1"># Copy the old value of the Gene.</span>
-            <span class="n">old_value</span> <span class="o">=</span> <span class="n">individual</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">value</span>
+            <span class="c1"># Extract the bounds from the placeholder.</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">x_lower</span><span class="p">,</span> <span class="n">x_upper</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span>
 
             <span class="c1"># Local bounds lookups.</span>
-            <span class="n">xl</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">x_lower</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
-            <span class="n">xu</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">x_upper</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+            <span class="n">xl</span><span class="p">,</span> <span class="n">xu</span> <span class="o">=</span> <span class="n">x_lower</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="n">x_upper</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
 
-            <span class="c1"># Compute the difference.</span>
-            <span class="n">bound_span</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">xu</span> <span class="o">-</span> <span class="n">xl</span>
+            <span class="c1"># Copy the old value of the Gene.</span>
+            <span class="n">old_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">individual</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">value</span>
 
-            <span class="c1"># Normalize variable to [0, 1] distance to bounds.</span>
-            <span class="n">delta1</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="p">(</span><span class="n">old_value</span> <span class="o">-</span> <span class="n">xl</span><span class="p">)</span> <span class="o">/</span> <span class="n">bound_span</span>
-            <span class="n">delta2</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="p">(</span><span class="n">xu</span> <span class="o">-</span> <span class="n">old_value</span><span class="p">)</span> <span class="o">/</span> <span class="n">bound_span</span>
-
-            <span class="c1"># Generate a random number in [0, 1).</span>
-            <span class="n">rand_u</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span>
-
-            <span class="c1"># Mutation power value.</span>
-            <span class="n">m_power</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">eta_pm</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span>
-
-            <span class="c1"># Calculate delta (the perturbation factor).</span>
-            <span class="k">if</span> <span class="n">rand_u</span> <span class="o">&lt;=</span> <span class="mf">0.5</span><span class="p">:</span>
-
-                <span class="n">base_ratio</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">delta1</span>
-                <span class="n">val</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">rand_u</span> <span class="o">+</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">rand_u</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">base_ratio</span> <span class="o">**</span> <span class="p">(</span><span class="n">eta_pm</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">))</span>
-                <span class="n">delta_q</span> <span class="o">=</span> <span class="p">(</span><span class="n">val</span> <span class="o">**</span> <span class="n">m_power</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span>
-            <span class="k">else</span><span class="p">:</span>
-
-                <span class="n">base_ratio</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">delta2</span>
-                <span class="n">val</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">rand_u</span><span class="p">)</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">rand_u</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">base_ratio</span> <span class="o">**</span> <span class="p">(</span><span class="n">eta_pm</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">))</span>
-                <span class="n">delta_q</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="p">(</span><span class="n">val</span> <span class="o">**</span> <span class="n">m_power</span><span class="p">)</span>
-            <span class="c1"># _end_if_</span>
+            <span class="c1"># Calculate new value using the helper.</span>
+            <span class="n">delta_q</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calculate_mutation_delta</span><span class="p">(</span><span class="n">old_value</span><span class="p">,</span> <span class="n">xl</span><span class="p">,</span> <span class="n">xu</span><span class="p">)</span>
 
             <span class="c1"># Update old gene value.</span>
-            <span class="n">new_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">old_value</span> <span class="o">+</span> <span class="n">delta_q</span> <span class="o">*</span> <span class="n">bound_span</span>
+            <span class="n">new_value</span> <span class="o">=</span> <span class="n">old_value</span> <span class="o">+</span> <span class="n">delta_q</span> <span class="o">*</span> <span class="p">(</span><span class="n">xu</span> <span class="o">-</span> <span class="n">xl</span><span class="p">)</span>
 
-            <span class="c1"># Update the genome of the offspring with the</span>
-            <span class="c1"># new value ensuring it stays within limits.</span>
+            <span class="c1"># Update and finalize</span>
             <span class="n">individual</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">clamp</span><span class="p">(</span><span class="n">new_value</span><span class="p">,</span> <span class="n">xl</span><span class="p">,</span> <span class="n">xu</span><span class="p">)</span>
 
             <span class="c1"># Finalize the mutation.</span>
