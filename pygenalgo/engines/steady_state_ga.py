@@ -215,8 +215,9 @@ class SteadyStateGA(GenericGA):
                 logger.warning("%s finished in %d iterations.",
                                self.__class__.__name__, i + 1)
 
-                # Update the old population with the new parents.
-                self.apply_replacement(new_parents)
+                # Update the current population with the new parents.
+                self.apply_replacement(new_parents,
+                                       mode=config.replacement_policy)
 
                 # Final update the mean and std in the dictionary.
                 avg_fitness_0, _ = self.update_stats(self.population_fitness())
@@ -230,8 +231,9 @@ class SteadyStateGA(GenericGA):
                 self.correct_genome(new_parents)
             # _end_if_
 
-            # Update the old population with the new parents.
-            self.apply_replacement(new_parents)
+            # Update the current population with the new parents.
+            self.apply_replacement(new_parents,
+                                   mode=config.replacement_policy)
 
             # Update the fitness list to ensure consistency.
             fit_list_i = self.population_fitness()
