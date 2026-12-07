@@ -20,6 +20,14 @@ pygenalgo.utils.utilities module
    :undoc-members:
    :show-inheritance:
 
+pygenalgo.utils.island\_manager module
+--------------------------------------
+
+.. automodule:: pygenalgo.engines.island_manager
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Module contents
 ---------------
 
