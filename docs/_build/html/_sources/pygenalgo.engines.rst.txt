@@ -36,10 +36,10 @@ pygenalgo.engines.multi\_objective\_ga module
    :undoc-members:
    :show-inheritance:
 
-pygenalgo.engines.island\_manager module
-----------------------------------------
+pygenalgo.engines.steady\_state\_ga module
+------------------------------------------
 
-.. automodule:: pygenalgo.engines.island_manager
+.. automodule:: pygenalgo.engines.steady_state_ga
    :members:
    :undoc-members:
    :show-inheritance:
