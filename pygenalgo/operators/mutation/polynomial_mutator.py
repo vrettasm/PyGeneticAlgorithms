@@ -62,6 +62,54 @@ class PolynomialMutator(MutationOperator):
         )
     # _end_def_
 
+    def _calculate_mutation_delta(self, old_value: float,
+                                  xl: float, xu: float) -> float:
+        """
+        Helper method to calculate the polynomial mutation
+        perturbation factor (delta_q).
+
+        :param old_value: (float).
+        :param xl: (float).
+        :param xu: (float).
+        :return: (float).
+        """
+        # Compute the span.
+        bound_span: float = xu - xl
+
+        # Quick exit:
+        # Prevent division by zero if bounds match.
+        if bound_span == 0:
+            return 0.0
+        # _end_if_
+
+        # Extract the model parameter.
+        eta_pm = self._items[0]
+
+        # Generate a random number in [0, 1).
+        rand_u = self.rng.random()
+
+        # Mutation power value.
+        m_power = 1.0 / (eta_pm + 1.0)
+
+        if rand_u <= 0.5:
+            # Normalize variable to [0, 1] distance to bounds.
+            delta1 = (old_value - xl) / bound_span
+            base_ratio = 1.0 - delta1
+            val = 2.0 * rand_u + (1.0 - 2.0 * rand_u) * (base_ratio ** (eta_pm + 1.0))
+
+            # Return delta (the perturbation factor).
+            return (val ** m_power) - 1.0
+        # _end_if_
+
+        # Normalize variable to [0, 1] distance to bounds.
+        delta2 = (xu - old_value) / bound_span
+        base_ratio = 1.0 - delta2
+        val = 2.0 * (1.0 - rand_u) + 2.0 * (rand_u - 0.5) * (base_ratio ** (eta_pm + 1.0))
+
+        # Return delta (the perturbation factor).
+        return 1.0 - (val ** m_power)
+    # _end_def_
+
     def mutate(self, individual: Chromosome) -> None:
         """
         Perform the mutation operation by adjusting the values
@@ -74,53 +122,25 @@ class PolynomialMutator(MutationOperator):
         # If the mutation probability is higher than
         # a uniformly random value, make the changes.
         if self.is_operator_applicable():
-            # Get the size of the chromosome.
-            n_genes: int = len(individual)
+            # Select a random position in the chromosome.
+            idx: int = self.rng.integers(len(individual), dtype=int)
 
-            # Extract the variables from the placeholder.
-            eta_pm, x_lower, x_upper = self._items
-
-            # Select a random position in the genome.
-            idx: int = self.rng.integers(n_genes, dtype=int)
-
-            # Copy the old value of the Gene.
-            old_value = individual[idx].value
+            # Extract the bounds from the placeholder.
+            _, x_lower, x_upper = self._items
 
             # Local bounds lookups.
-            xl: float = x_lower[idx]
-            xu: float = x_upper[idx]
+            xl, xu = x_lower[idx], x_upper[idx]
 
-            # Compute the difference.
-            bound_span: float = xu - xl
+            # Copy the old value of the Gene.
+            old_value: float = individual[idx].value
 
-            # Normalize variable to [0, 1] distance to bounds.
-            delta1: float = (old_value - xl) / bound_span
-            delta2: float = (xu - old_value) / bound_span
-
-            # Generate a random number in [0, 1).
-            rand_u: float = self.rng.random()
-
-            # Mutation power value.
-            m_power: float = 1.0 / (eta_pm + 1.0)
-
-            # Calculate delta (the perturbation factor).
-            if rand_u <= 0.5:
-
-                base_ratio = 1.0 - delta1
-                val = 2.0 * rand_u + (1.0 - 2.0 * rand_u) * (base_ratio ** (eta_pm + 1.0))
-                delta_q = (val ** m_power) - 1.0
-            else:
-
-                base_ratio = 1.0 - delta2
-                val = 2.0 * (1.0 - rand_u) + 2.0 * (rand_u - 0.5) * (base_ratio ** (eta_pm + 1.0))
-                delta_q = 1.0 - (val ** m_power)
-            # _end_if_
+            # Calculate new value using the helper.
+            delta_q: float = self._calculate_mutation_delta(old_value, xl, xu)
 
             # Update old gene value.
-            new_value: float = old_value + delta_q * bound_span
+            new_value = old_value + delta_q * (xu - xl)
 
-            # Update the genome of the offspring with the
-            # new value ensuring it stays within limits.
+            # Update and finalize
             individual[idx].value = clamp(new_value, xl, xu)
 
             # Finalize the mutation.
