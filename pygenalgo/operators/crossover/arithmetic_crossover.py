@@ -62,6 +62,43 @@ class ArithmeticCrossover(CrossoverOperator):
         )
     # _end_def_
 
+    def _blend_genes(self, child_1: list[Gene], child_2: list[Gene]) -> None:
+        """
+        Blend individual gene values from parents into the children list.
+
+        :param child_1: (list) of Genes.
+        :param child_2: (list) of Genes.
+        :return: None.
+        """
+        # Extract values from the placeholder.
+        p_alpha, x_lower, x_upper = self._items
+
+        # Find the minimum length of the two chromosomes.
+        min_length: int = min(len(child_1), len(child_2))
+
+        # Set the new gene values linearly.
+        for i in range(min_length):
+            # Extract gene values from position 'i'.
+            v1: float = child_1[i].value
+            v2: float = child_2[i].value
+
+            # Skip if genes are (almost) identical.
+            if isclose(v1, v2, rel_tol=1.0e-9, abs_tol=1.0e-15):
+                continue
+
+            # Compute the new blended gene values.
+            c1: float = p_alpha * v1 + (1.0 - p_alpha) * v2
+            c2: float = (1.0 - p_alpha) * v1 + p_alpha * v2
+
+            # Get the limits.
+            xl: float = x_lower[i]
+            xu: float = x_upper[i]
+
+            # Apply mirroring strategy for out of bounds.
+            child_1[i].value = reflect_boundary(c1, xl, xu)
+            child_2[i].value = reflect_boundary(c2, xl, xu)
+    # _end_def_
+
     def crossover(self, parent1: Chromosome, parent2: Chromosome) -> Offspring:
         """
         Perform the crossover operation on the two input parent chromosomes.
@@ -77,50 +114,23 @@ class ArithmeticCrossover(CrossoverOperator):
         # changes.
         if self.is_operator_applicable() and (parent1 != parent2):
 
-            # Extract values from the placeholder.
-            p_alpha, x_lower, x_upper = self._items
-
             # Create the 1st offspring genome list.
             child_1: list[Gene] = parent1.clone_genome()
 
             # Create the 2nd offspring genome list.
             child_2: list[Gene] = parent2.clone_genome()
 
-            # Find the minimum length of the two chromosomes.
-            min_length: int = min(len(child_1), len(child_2))
-
-            # Set the new gene values linearly.
-            for i in range(min_length):
-                # Extract gene values from both parents.
-                v1: float = child_1[i].value
-                v2: float = child_2[i].value
-
-                # Skip if genes are (almost) identical.
-                if isclose(v1, v2, rel_tol=1.0e-9, abs_tol=1.0e-15):
-                    continue
-                # _end_if_
-
-                # Compute the new gene values.
-                c1: float = p_alpha * v1 + (1.0 - p_alpha) * v2
-                c2: float = (1.0 - p_alpha) * v1 + p_alpha * v2
-
-                # Get the limits.
-                xl: float = x_lower[i]
-                xu: float = x_upper[i]
-
-                # Update the genomes by applying mirroring strategy for out of bounds.
-                child_1[i].value = reflect_boundary(c1, xl, xu)
-                child_2[i].value = reflect_boundary(c2, xl, xu)
-            # _end_for_
+            # Preform the crossover operation.
+            self._blend_genes(child_1, child_2)
 
             # Increase the crossover counter.
             self.inc_counter()
 
-            # Return two new offsprings.
+            # Return two new offspring.
             return Chromosome(child_1), Chromosome(child_2)
         # _end_if_
 
-        # Return two cloned offsprings.
+        # Return two cloned offspring.
         return parent1.clone(), parent2.clone()
     # _end_def_
 
