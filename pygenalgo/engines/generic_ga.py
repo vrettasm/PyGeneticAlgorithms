@@ -4,7 +4,8 @@ from os import cpu_count
 from operator import attrgetter
 from dataclasses import dataclass
 from collections import defaultdict
-from typing import Callable, Optional, Any
+from collections.abc import Collection
+from typing import Callable, Optional, Any, Literal
 
 from joblib import (Parallel, delayed)
 
@@ -27,6 +28,11 @@ from pygenalgo.operators.crossover.meta_crossover import MetaCrossover
 
 # Define a fitness type.
 Fitness = float | tuple[float, ...]
+
+# Define allowed replacement policies.
+ReplacementMode = Literal["random", "worst", "mixed"]
+VALID_REPLACEMENT_POLICIES: frozenset[str] = frozenset({"random", "mixed", "worst"})
+
 
 @dataclass(frozen=True, slots=True)
 class RunConfig:
@@ -77,7 +83,12 @@ class RunConfig:
     # SSGA settings.
     num_parents: int = 2
     '''
-    Set the number of parents (steady state GA version only) to two.
+    Set the number of parents to two (steady state GA version only).
+    '''
+
+    replacement_policy: ReplacementMode = "mixed"
+    '''
+    Set the replacement policy for the new parents (steady state GA version only).
     '''
 
     # Runtime settings.
@@ -183,6 +194,26 @@ class RunConfig:
                              f"got {var}.")
     # _end_def_
 
+    @staticmethod
+    def _check_str_in_set(name: str, var: str, valid_values: Collection[str]) -> None:
+        """
+        Helper method to check if a string value belongs to a set of valid options.
+
+        :param name: variable name.
+        :param var: variable value.
+        :param valid_values: allowed string values.
+        :return: None.
+        """
+        # Sanity check 1: Type validation.
+        if not isinstance(var, str):
+            raise TypeError(f"{name} must be str, "
+                            f"got {type(var).__name__}.")
+
+        # Sanity check 2: Value validation.
+        if var not in valid_values:
+            raise ValueError(f"{name} must be in {list(valid_values)}, got '{var}'.")
+    # _end_def_
+
     def __post_init__(self) -> None:
         """
         Post initialization checks.
@@ -208,6 +239,11 @@ class RunConfig:
 
         # Check float parameters.
         self._check_float_non_negative("f_tol", self.f_tol)
+
+        # Check string parameters.
+        self._check_str_in_set("replacement_policy",
+                               self.replacement_policy,
+                               VALID_REPLACEMENT_POLICIES)
 
         # Check for incompatible options.
         if self.shuffle and self.only_the_best:
