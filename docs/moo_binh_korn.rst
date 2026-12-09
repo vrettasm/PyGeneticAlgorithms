@@ -43,9 +43,8 @@ Step 1: Import python libraries and PyGenAlgo classes
     plt.rcParams["text.usetex"] = True
 
     # Import main classes.
-    from pygenalgo.genome.gene import Gene
-    from pygenalgo.genome.chromosome import Chromosome
-    from pygenalgo.engines.multi_objective_ga import MultiObjectiveGA
+    from pygenalgo.genome import Gene, Chromosome
+    from pygenalgo.engines import RunConfig, MultiObjectiveGA
     from pygenalgo.utils.utilities import cost_function, np_pareto_front
 
     # Import Crossover Operator(s).
@@ -114,7 +113,7 @@ Step 4: Run the optimization
 
 .. code-block:: python
 
-    test_GA(epochs=250, elitism=True, verbose=False)
+    test_GA(config=RunConfig(epochs=250, elitism=True, verbose=False))
 
 Step 5: Compute the true Pareto front
 -------------------------------------

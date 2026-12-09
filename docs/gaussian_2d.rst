@@ -49,10 +49,9 @@ Step 1: Import python libraries and PyGenAlgo classes
     plt.rcParams["text.usetex"] = True
 
     # Import main classes.
-    from pygenalgo.genome.gene import Gene
-    from pygenalgo.genome.chromosome import Chromosome
+    from pygenalgo.genome import Gene, Chromosome
+    from pygenalgo.engines import RunConfig, StandardGA
     from pygenalgo.utils.utilities import cost_function
-    from pygenalgo.engines.standard_ga import StandardGA
 
     # Import Selection Operator(s).
     from pygenalgo.operators.selection.neighborhood_selector import NeighborhoodSelector
@@ -139,7 +138,7 @@ Step 4: Run the optimization
 
 .. code-block:: python
 
-    test_GA(epochs=500, elitism=False, shuffle=False, verbose=False)
+    test_GA(config=RunConfig(epochs=500, elitism=False, shuffle=False, verbose=False))
 
 Step 5: Extract the data for analysis and plotting
 --------------------------------------------------
