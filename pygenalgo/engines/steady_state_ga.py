@@ -93,7 +93,7 @@ class SteadyStateGA(GenericGA):
             _population[i] = p
     # _end_def_
 
-    def _replace_mixed(self, new_parents: list):
+    def _replace_mixed(self, new_parents: list) -> None:
         """
         This policy calls randomly one of the other
         implemented versions with equal probability.
