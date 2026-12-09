@@ -89,7 +89,7 @@ class SteadyStateGA(GenericGA):
                                   key=lambda k: _population[k].fitness)
 
         # Make the replacement directly in the population.
-        for i, p in zip(lower_indices, new_parents, strict=True):
+        for i, p in zip(lower_fitness, new_parents, strict=True):
             _population[i] = p
     # _end_def_
 
