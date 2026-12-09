@@ -78,14 +78,14 @@ class SteadyStateGA(GenericGA):
         # Local reference of the population.
         _population: list = self.population
 
-        # Get the size of the population.
-        pop_size: int = len(_population)
+        # Get the range of the population indices.
+        index_range: int = range(len(_population))
 
         # Get the replacement size.
         replacement_size: int = len(new_parents)
 
         # Get the indexes of the chromosomes with the lower fitness value.
-        lower_indices = nsmallest(replacement_size,range(pop_size),
+        lower_indices = nsmallest(replacement_size,index_range,
                                   key=lambda k: _population[k].fitness)
 
         # Make the replacement directly in the population.
