@@ -65,7 +65,7 @@ class SteadyStateGA(GenericGA):
             _population[i] = p
     # _end_def_
 
-    def _replace_the_worst(self, new_parents: list):
+    def _replace_the_worst(self, new_parents: list) -> None:
         """
         In this policy the new parents will replace the
         parents with the "worst" (lowest) fitness in the
