@@ -85,7 +85,7 @@ class SteadyStateGA(GenericGA):
         replacement_size: int = len(new_parents)
 
         # Get the indexes of the chromosomes with the lower fitness value.
-        lower_indices = nsmallest(replacement_size,index_range,
+        lower_fitness = nsmallest(replacement_size,index_range,
                                   key=lambda k: _population[k].fitness)
 
         # Make the replacement directly in the population.
