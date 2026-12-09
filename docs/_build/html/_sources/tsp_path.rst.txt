@@ -24,9 +24,8 @@ Step 1: Import python libraries and PyGenAlgo classes
     from collections import namedtuple
 
     # Import main classes.
-    from pygenalgo.genome.gene import Gene
-    from pygenalgo.genome.chromosome import Chromosome
-    from pygenalgo.engines.standard_ga import StandardGA
+    from pygenalgo.genome import Gene, Chromosome
+    from pygenalgo.engines import RunConfig, StandardGA
     from pygenalgo.utils.utilities import cost_function
 
     # Import Selection Operator(s).
@@ -160,7 +159,7 @@ Step 5: Run the optimization
 
 .. code-block:: python
 
-    test_GA(epochs=500, elitism=True, verbose=False)
+    test_GA(config=RunConfig(epochs=500, elitism=True, verbose=False))
 
 Step 6: Final output
 --------------------

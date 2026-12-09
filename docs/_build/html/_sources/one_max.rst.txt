@@ -31,9 +31,8 @@ Step 1: Import python libraries and PyGenAlgo classes
     from math import fsum
 
     # Import main classes.
-    from pygenalgo.genome.gene import Gene
-    from pygenalgo.genome.chromosome import Chromosome
-    from pygenalgo.engines.standard_ga import StandardGA
+    from pygenalgo.genome import Gene, Chromosome
+    from pygenalgo.engines import RunConfig, StandardGA
     from pygenalgo.utils.utilities import cost_function
 
     # Import Selection Operator(s).
@@ -103,7 +102,7 @@ Step 4: Run the optimization
 
 .. code-block:: python
 
-    test_GA(epochs=200, elitism=True, f_tol=1.0e-6, verbose=False)
+    test_GA(config=RunConfig(epochs=200, elitism=True, f_tol=1.0e-6, verbose=False))
 
 Step 5: Final output
 --------------------
