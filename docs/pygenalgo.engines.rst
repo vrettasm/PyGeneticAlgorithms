@@ -51,3 +51,4 @@ Module contents
    :members:
    :undoc-members:
    :show-inheritance:
+   :exclude-members: logger, Fitness, RunConfig, GenericGA, StandardGA, SteadyStateGA, IslandModelGA, MultiObjectiveGA
