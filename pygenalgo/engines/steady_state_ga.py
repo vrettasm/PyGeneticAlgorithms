@@ -2,6 +2,7 @@
 import time
 from math import isclose
 from heapq import nsmallest
+from collections.abc import Sequence
 from typing import Optional, Callable
 
 # Custom PyGenaAlgo code.
@@ -79,7 +80,7 @@ class SteadyStateGA(GenericGA):
         _population: list = self.population
 
         # Get the range of the population indices.
-        index_range: int = range(len(_population))
+        index_range: Sequence[int] = range(len(_population))
 
         # Get the replacement size.
         replacement_size: int = len(new_parents)
