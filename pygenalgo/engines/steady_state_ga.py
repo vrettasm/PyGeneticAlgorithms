@@ -37,7 +37,7 @@ class SteadyStateGA(GenericGA):
         }
     # _end_def_
 
-    def _replace_at_random(self, new_parents: list)-> None:
+    def _replace_at_random(self, new_parents: list) -> None:
         """
         In this policy the new parents will replace parents
         selected at random with equal probability.
