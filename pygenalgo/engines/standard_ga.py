@@ -4,12 +4,13 @@ from math import isclose
 from typing import Optional
 
 # Custom PyGenaAlgo code.
-from pygenalgo.engines import logger
-from pygenalgo.engines.generic_ga import GenericGA, RunConfig
+from pygenalgo.engines._logger import logger
+from pygenalgo.engines.run_config import RunConfig
+from pygenalgo.engines.generic_ga import GenericGA
 from pygenalgo.utils.auxiliary import average_hamming_distance
 
 # Public interface.
-__all__ = ["StandardGA", "RunConfig"]
+__all__ = ["StandardGA"]
 
 
 class StandardGA(GenericGA):

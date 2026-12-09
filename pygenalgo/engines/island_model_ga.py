@@ -10,18 +10,19 @@ from numpy import nanmean
 from joblib import (Parallel, delayed)
 
 # Custom PyGenaAlgo code.
-from pygenalgo.engines import logger
+from pygenalgo.engines._logger import logger
 from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.utils.auxiliary import (SubPopulation,
                                        average_hamming_distance)
 # Custom PyGenaAlgo code.
+from pygenalgo.engines.run_config import RunConfig
+from pygenalgo.engines.generic_ga import GenericGA
 from pygenalgo.utils.island_manager import IslandManager
-from pygenalgo.engines.generic_ga import GenericGA, RunConfig
 from pygenalgo.operators.migration.meta_migration import MetaMigration
 from pygenalgo.operators.migration.migration_operator import MigrationOperator
 
 # Public interface.
-__all__ = ["IslandModelGA", "RunConfig"]
+__all__ = ["IslandModelGA"]
 
 def make_islands(population: list[Chromosome], n_islands: int) -> list[SubPopulation]:
     """
@@ -259,7 +260,7 @@ class IslandModelGA(GenericGA):
 
                 # Find the individual chromosome with the highest fitness
                 # value from the old subpopulation of the current island.
-                previous_best: Chromosome = max(
+                previous_best: Chromosome | None = max(
                     (p for p in island.population if p.fitness is not None),
                     key=key_sort, default=None
                 )

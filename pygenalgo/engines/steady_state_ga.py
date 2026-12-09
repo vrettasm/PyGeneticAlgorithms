@@ -6,12 +6,13 @@ from collections.abc import Sequence
 from typing import Optional, Callable
 
 # Custom PyGenaAlgo code.
-from pygenalgo.engines import logger
-from pygenalgo.engines.generic_ga import GenericGA, RunConfig
+from pygenalgo.engines._logger import logger
+from pygenalgo.engines.run_config import RunConfig
+from pygenalgo.engines.generic_ga import GenericGA
 from pygenalgo.utils.auxiliary import average_hamming_distance
 
 # Public interface.
-__all__ = ["SteadyStateGA", "RunConfig"]
+__all__ = ["SteadyStateGA"]
 
 
 class SteadyStateGA(GenericGA):
