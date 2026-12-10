@@ -45,9 +45,6 @@ class StandardGA(GenericGA):
         # Make sure everything is cleared.
         self.clear_all()
 
-        # Get the size of the population.
-        pop_size: int = len(self.population)
-
         # Get the fitness values before optimization.
         fit_list_0, found_solution = self.evaluate_fitness(self.population,
                                                            config.parallel)
@@ -119,24 +116,8 @@ class StandardGA(GenericGA):
 
             # Check if 'elitism' is enabled.
             if config.elitism:
-                # Get the reference of the best chromosome
-                # from the previous generation.
-                previous_best = self.best_chromosome()
-
-                # Check if the chromosome already exists in
-                # the current generation to avoid flooding
-                # the new pool with the same chromosome.
-                if (previous_best is not None and
-                        previous_best not in population_i):
-
-                    # Select a position at random.
-                    locus: int = self.rng_GA.integers(pop_size, dtype=int)
-
-                    # Replace it with the previous best.
-                    population_i[locus] = previous_best
-
-                    # Update the list of fitness values to reflect the update.
-                    fit_list_i[locus] = population_i[locus].fitness
+                # Apply elitism (only for one chromosome).
+                self.apply_elitism(population_i, fit_list_i)
             # _end_if_
 
             # Update the mean/std in the dictionary.
