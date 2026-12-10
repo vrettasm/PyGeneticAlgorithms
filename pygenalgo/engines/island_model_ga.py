@@ -1,13 +1,14 @@
 """ Island model GA module. """
 import time
 from math import isclose
+from typing import Optional
 from operator import attrgetter
 from collections import defaultdict
-from typing import (Optional, Callable)
 
 # Third party code.
 from numpy import nanmean
 from joblib import (Parallel, delayed)
+from numpy.random import (SeedSequence, default_rng, Generator)
 
 # Custom PyGenaAlgo code.
 from pygenalgo.engines._logger import logger
@@ -163,7 +164,8 @@ class IslandModelGA(GenericGA):
     # _end_def_
 
     def _evolve_population(self, island: SubPopulation, epochs: int, shuffle: bool,
-                           correction: bool, elitism: bool, f_tol: float, adapt_probs: bool,
+                           correction: bool, elitism: bool, f_tol: float,
+                           adapt_probs: bool, rng: Generator,
                            prob_crossx: Optional[float] = None,
                            prob_mutate: Optional[float] = None) -> tuple:
         """
@@ -172,20 +174,12 @@ class IslandModelGA(GenericGA):
 
         :return: a tuple (island, has_converged, local_stats, elapsed_time)
         """
-        # Get the BitGenerator used by default_rng.
-        bit_gen = type(self.rng_GA.bit_generator)
-
-        # Use the state from a fresh bit generator to re-seed rng_GA.
-        # This uses the current system time (in nanoseconds) to avoid
-        # using the same seed value among different Parallel workers.
-        self.rng_GA.bit_generator.state = bit_gen(seed=time.time_ns()).state
+        # Use the state from a fresh bit generator to update rng_GA.
+        self.rng_GA.bit_generator.state = rng.bit_generator.state
 
         # Keeps track of the convergence/termination of the
         # population along with the iteration that happened.
         has_converged: tuple[bool, int] = (False, epochs)
-
-        # Get the size of the population.
-        pop_size: int = len(island.population)
 
         # Define local dictionary to hold the statistics.
         local_stats: dict = {
@@ -255,27 +249,15 @@ class IslandModelGA(GenericGA):
 
             # Check if 'elitism' is enabled.
             if elitism:
-                # Define the key.
-                key_sort: Callable = attrgetter("fitness")
-
                 # Find the individual chromosome with the highest fitness
                 # value from the old subpopulation of the current island.
                 previous_best: Chromosome | None = max(
                     (p for p in island.population if p.fitness is not None),
-                    key=key_sort, default=None
+                    key=attrgetter("fitness"), default=None
                 )
 
-                # Check if the chromosome already exists.
-                if (previous_best is not None and
-                        previous_best not in population_i):
-                    # Select a position at random.
-                    locus: int = self.rng_GA.integers(pop_size, dtype=int)
-
-                    # Replace it with the previous best.
-                    population_i[locus] = previous_best
-
-                    # Update the list of fitness values to reflect the update.
-                    fit_list_i[locus] = population_i[locus].fitness
+                # Apply elitism (only for one chromosome).
+                self.apply_elitism(population_i, fit_list_i, previous_best)
             # _end_if_
 
             # Update the i-th population mean / std.
@@ -335,6 +317,9 @@ class IslandModelGA(GenericGA):
         # still evolving.
         active_population: list[SubPopulation] = make_islands(self.population,
                                                               self.num_islands)
+        # Set a unique SeedSequence.
+        seed_seq = SeedSequence(int(self.rng_GA.integers(0, 2 ** 63)))
+
         # Initial evaluation of the subpopulations.
         for pop_n in active_population:
             # Extract the population id.
@@ -349,9 +334,7 @@ class IslandModelGA(GenericGA):
             self._update_island_manager_index(p_id)
 
             # Initial evaluation of the population.
-            fit_list_0, _ = self.evaluate_fitness(pop_n.population,
-                                                  parallel_mode=True,
-                                                  backend="loky")
+            fit_list_0, _ = self.evaluate_fitness(pop_n.population)
 
             # Compute the initial mean/std values and update the stats[pop_n.id].
             self.update_stats(fit_list_0, self.stats[p_id])
@@ -448,9 +431,17 @@ class IslandModelGA(GenericGA):
                     # Update the common parameters with epochs.
                     common_parameters["epochs"] = epochs
 
+                    # Create statistically independent RNGs (one for each island).
+                    period_rng: dict[int, Generator] = {
+                        pop_n.id: default_rng(seed)
+                        for pop_n, seed in zip(active_population,
+                                               seed_seq.spawn(len(active_population)),
+                                               strict=True)
+                    }
+
                     # Evolve the subpopulations in parallel.
                     results_i = work_parallel(delayed(GenericGA._dispatch_worker)(
-                        self._evolve_population, pop_i,
+                        self._evolve_population, pop_i, rng=period_rng[pop_i.id],
                         prob_crossx=genetic_probs[pop_i.id]["crossx"],
                         prob_mutate=genetic_probs[pop_i.id]["mutate"],
                         **common_parameters) for pop_i in active_population
@@ -543,10 +534,19 @@ class IslandModelGA(GenericGA):
             # _end_for_
 
         else:
+            # Create statistically independent RNGs (one for each island).
+            island_rng: dict[int, Generator] = {
+                pop_n.id: default_rng(seed)
+                for pop_n, seed in zip(active_population,
+                                       seed_seq.spawn(self.num_islands),
+                                       strict=True)
+            }
+
             # Evolve the subpopulations in parallel for 'epoch' iterations.
             results = Parallel(n_jobs=self.n_cpus, backend="loky", batch_size="auto")(
                 delayed(GenericGA._dispatch_worker)(self._evolve_population,
-                                                    pop_n, **common_parameters)
+                                                    pop_n, rng=island_rng[pop_n.id],
+                                                    **common_parameters)
                 for pop_n in active_population
             )
 
