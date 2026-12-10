@@ -390,6 +390,50 @@ class GenericGA:
                               key=attrgetter("fitness"))
     # _end_def_
 
+    def apply_elitism(self, population_i: list[Chromosome],
+                      fit_list_i: list[Fitness],
+                      previous_best: Optional[Chromosome] = None) -> None:
+        """
+        Preserves the elite chromosome in the new population.
+        Short-circuits on fitness values BEFORE invoking the
+        Chromosome.__eq__ (genome comparison).
+
+        :param population_i: (list) chromosomes to be mutated.
+
+        :param fit_list_i: (list) fitness values to be mutated.
+
+        :param previous_best: (Chromosome) previous best chromosome.
+
+        :return: None.
+        """
+        # Fallback to the engine's current best chromosome
+        # if not explicitly provided.
+        if previous_best is None:
+            previous_best = self.best_chromosome()
+        # _end_if_
+
+        # Sanity check: quick exit.
+        if previous_best is None:
+            return
+        # _end_if_
+
+        # Get the fitness of the previous best chromosome.
+        best_fit: Fitness = previous_best.fitness
+
+        # Short-circuit on fitness values before comparing
+        # the full genomes via 'Chromosome.__eq__'.
+        if not any(f == best_fit and p == previous_best
+                   for p, f in zip(population_i, fit_list_i)):
+            # Get a position at randon.
+            locus: int = int(self.rng_GA.integers(len(population_i)))
+
+            # Replace it with the previous best.
+            population_i[locus] = previous_best
+
+            # Update the list of fitness values to reflect the update.
+            fit_list_i[locus] = best_fit
+    # _end_def_
+
     def crossover_mutate(self, input_population: list[Chromosome]) -> None:
         """
         This is an auxiliary method that combines the crossover and mutation
