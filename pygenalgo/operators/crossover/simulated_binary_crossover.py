@@ -73,6 +73,10 @@ class SimulatedBinaryCrossover(CrossoverOperator):
             # Extract the values from the placeholder.
             eta, x_lower, x_upper = self._items
 
+            # Precompute repeated variables once.
+            eta_1: float = eta + 1.0
+            inv_eta_1: float = 1.0 / eta_1
+
             # Create the 1st offspring genome list.
             child_1: list[Gene] = parent1.clone_genome()
 
@@ -120,10 +124,6 @@ class SimulatedBinaryCrossover(CrossoverOperator):
                 # Compute both distance factors to lower and upper bounds.
                 beta1: float = 1.0 + (2.0 * (x1 - xl) / denominator)
                 beta2: float = 1.0 + (2.0 * (xu - x2) / denominator)
-
-                # Precompute repeated variables once.
-                eta_1: float = eta + 1.0
-                inv_eta_1: float = 1.0 / eta_1
 
                 # Compute separate alpha values for balancing distributions.
                 alpha1: float = 2.0 - (beta1 ** -eta_1)
