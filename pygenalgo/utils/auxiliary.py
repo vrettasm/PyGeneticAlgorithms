@@ -279,7 +279,7 @@ def correct_chromosomes(input_population: list[Chromosome],
     return corrections_counter, f_eval_counter
 # _end_def_
 
-@dataclass(init=True, repr=True)
+@dataclass(init=True, slots=True)
 class SubPopulation:
     """
     Auxiliary class container used in the IslandModelGA
