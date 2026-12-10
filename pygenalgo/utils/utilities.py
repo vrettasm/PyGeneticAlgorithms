@@ -368,8 +368,13 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
 
     # Check if we want the input data to be scaled.
     if scaled:
+        # Ensure that if a column has only zeros
+        # we will avoid division by zero.
+        col_max = np.max(np.abs(x_pos), axis=0)
+        col_max = np.where(col_max == 0.0, 1.0, col_max)
+
         # Scale with the MaxAbsScaler.
-        x_pos /= np.max(np.abs(x_pos), axis=0)
+        x_pos = x_pos / col_max
     # _end_if_
 
     # Create a square matrix with zeros.
