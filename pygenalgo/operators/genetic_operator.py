@@ -302,7 +302,7 @@ class GeneticOperator:
             if s == "_lock":
                 continue
             str_self += (" " + s + ": " +
-                         str(self.__getattribute__(s)) + "\n")
+                         str(getattr(self, s)) + "\n")
         # _end_for_
 
         # Return the string.
