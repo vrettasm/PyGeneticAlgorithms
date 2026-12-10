@@ -52,7 +52,7 @@ class ArithmeticCrossover(CrossoverOperator):
             # Choose a value at random.
             p_alpha = self.rng.random()
         else:
-            # Ensure that it is a float number within range (0, 1).
+            # Ensure that it is a float number within range [0, 1].
             p_alpha = clamp(float(p_alpha), 0.0, 1.0)
         # _end_if_
 
