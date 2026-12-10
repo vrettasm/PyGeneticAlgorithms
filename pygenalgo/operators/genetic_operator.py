@@ -226,7 +226,19 @@ class GeneticOperator:
 
         :return: (bool) the output of the: probability > U(0,1).
         """
-        return self._probability.value > self._rng.random()
+        # Extract the probability value.
+        prob: float = self._probability.value
+
+        # Edge case: 0.0.
+        if prob == 0.0:
+            return False
+
+        # Edge case: 1.0
+        if prob == 1.0:
+            return True
+
+        # Only draw RNG value here.
+        return prob > self._rng.random()
     # _end_def_
 
     def validate_bounds(self,
