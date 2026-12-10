@@ -50,7 +50,7 @@ class MetaMigration(MigrationOperator):
         # Perform the migration only if we have more than one
         # active populations and the migration probability is
         # higher than a uniformly random value.
-        if self.is_operator_applicable() and len(islands) > 1:
+        if len(islands) > 1 and self.is_operator_applicable():
             # Access the migration operators.
             migrate_op: tuple = self.items
 

@@ -40,7 +40,7 @@ class RingMigration(MigrationOperator):
 
         # Perform the migration with a specified probability
         # and only if we have more than 1 active populations.
-        if self.is_operator_applicable() and n_active > 1:
+        if n_active > 1 and self.is_operator_applicable():
             # Define the key.
             key_sort: Callable = attrgetter("fitness")
 

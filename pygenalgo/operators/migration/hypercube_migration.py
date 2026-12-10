@@ -52,7 +52,7 @@ class HypercubeMigration(MigrationOperator):
 
         # Perform the migration with a specified probability
         # and only if we have more than 1 active populations.
-        if self.is_operator_applicable() and n_active > 1:
+        if n_active > 1 and self.is_operator_applicable():
 
             # Use a fallback migration policy when
             # a hypercube can't be formed from the
