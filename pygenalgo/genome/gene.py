@@ -152,7 +152,10 @@ class Gene:
         :return: None.
         """
         # Use the random function to set a new value at the data.
-        self.value = self._func()
+        self._datum = self._func()
+
+        # Ensure the valid flag is set accurately.
+        self._valid = self._datum is not None
     # _end_def_
 
     def flip(self) -> None:
