@@ -9,6 +9,7 @@ from typing import Optional, Callable
 from pygenalgo.engines._logger import logger
 from pygenalgo.engines.run_config import RunConfig
 from pygenalgo.engines.generic_ga import GenericGA
+from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.utils.auxiliary import average_hamming_distance
 
 # Public interface.
@@ -39,7 +40,7 @@ class SteadyStateGA(GenericGA):
         }
     # _end_def_
 
-    def _replace_at_random(self, new_parents: list) -> None:
+    def _replace_at_random(self, new_parents: list[Chromosome]) -> None:
         """
         In this policy the new parents will replace parents
         selected at random with equal probability.
@@ -67,7 +68,7 @@ class SteadyStateGA(GenericGA):
             _population[i] = p
     # _end_def_
 
-    def _replace_the_worst(self, new_parents: list) -> None:
+    def _replace_the_worst(self, new_parents: list[Chromosome]) -> None:
         """
         In this policy the new parents will replace the
         parents with the "worst" (lowest) fitness in the
@@ -95,7 +96,7 @@ class SteadyStateGA(GenericGA):
             _population[i] = p
     # _end_def_
 
-    def _replace_mixed(self, new_parents: list) -> None:
+    def _replace_mixed(self, new_parents: list[Chromosome]) -> None:
         """
         This policy calls randomly one of the other
         implemented versions with equal probability.
@@ -181,18 +182,18 @@ class SteadyStateGA(GenericGA):
             self.iteration = i
 
             # SELECT the new parents.
-            new_parents = self.select_op(self.population)
+            new_individuals = self.select_op(self.population)
 
             # Shuffle the selected parents.
             if config.shuffle:
-                self.rng_GA.shuffle(new_parents)
+                self.rng_GA.shuffle(new_individuals)
             # _end_def_
 
             # CROSSOVER/MUTATE to produce the new offsprings.
-            self.crossover_mutate(new_parents)
+            self.crossover_mutate(new_individuals)
 
             # Evaluate the fitness value of the new chromosomes.
-            _, found_solution = self.evaluate_fitness(new_parents,
+            _, found_solution = self.evaluate_fitness(new_individuals,
                                                       config.parallel)
             # Check for termination.
             if found_solution:
@@ -200,8 +201,8 @@ class SteadyStateGA(GenericGA):
                 logger.warning("%s finished in %d iterations.",
                                self.__class__.__name__, i + 1)
 
-                # Update the current population with the new parents.
-                self._apply_replacement[config.replacement_policy](new_parents)
+                # Update the current population with the new individuals.
+                self._apply_replacement[config.replacement_policy](new_individuals)
 
                 # Final update the mean and std in the dictionary.
                 avg_fitness_0, _ = self.update_stats(self.population_fitness())
@@ -212,11 +213,11 @@ class SteadyStateGA(GenericGA):
 
             # Check if 'corrections' are enabled.
             if config.correction:
-                self.correct_genome(new_parents)
+                self.correct_genome(new_individuals)
             # _end_if_
 
             # Update the current population with the new parents.
-            self._apply_replacement[config.replacement_policy](new_parents)
+            self._apply_replacement[config.replacement_policy](new_individuals)
 
             # Update the fitness list to ensure consistency.
             fit_list_i = self.population_fitness()
