@@ -43,13 +43,13 @@ class InverseMutator(MutationOperator):
 
             # Make a slice list of the genes
             # we want to inverse their order: i -> j.
-            sliced_chromosome: list[Chromosome] = individual.genome[i:j]
+            sliced_chromosome: list[Chromosome] = individual.genome[i:j+1]
 
             # Invert the copied slice in place.
             sliced_chromosome.reverse()
 
             # Put back the inverse items.
-            individual.genome[i:j] = sliced_chromosome
+            individual.genome[i:j+1] = sliced_chromosome
 
             # Finalize the mutation.
             self._finalize_mutation(individual)

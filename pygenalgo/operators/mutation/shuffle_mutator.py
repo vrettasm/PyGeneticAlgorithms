@@ -43,13 +43,13 @@ class ShuffleMutator(MutationOperator):
 
             # Make a slice list of the genes
             # we want to shuffle: i -> j.
-            sliced_chromosome = individual.genome[i:j]
+            sliced_chromosome = individual.genome[i:j+1]
 
             # Shuffle the copied slice in place.
             self.rng.shuffle(sliced_chromosome)
 
             # Put back the shuffled items.
-            individual.genome[i:j] = sliced_chromosome
+            individual.genome[i:j+1] = sliced_chromosome
 
             # Finalize the mutation.
             self._finalize_mutation(individual)
