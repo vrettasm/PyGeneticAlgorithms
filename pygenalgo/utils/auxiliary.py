@@ -37,7 +37,7 @@ def unique_pairs(n_size: int) -> int:
     :return: the 'n choose 2', or C(n, 2).
     """
     # Sanity check #1.
-    if not isinstance(n_size, int):
+    if isinstance(n_size, bool) or not isinstance(n_size, int):
         raise TypeError("'n_size' must be an integer.")
     # _end_if_
 
