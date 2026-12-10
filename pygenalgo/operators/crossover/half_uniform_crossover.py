@@ -56,6 +56,11 @@ class HalfUniformCrossover(CrossoverOperator):
                 i for i, (g1, g2) in enumerate(zip(child_1, child_2)) if g1 != g2
             ]
 
+            # Quick exit if they differ at exactly 1 gene.
+            if len(diff_indices) < 2:
+                return parent1.clone(), parent2.clone()
+            # _end_if_
+
             # Determine exactly half to swap.
             n_swap: int = len(diff_indices) // 2
 
