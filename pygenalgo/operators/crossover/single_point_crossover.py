@@ -51,6 +51,12 @@ class SinglePointCrossover(CrossoverOperator):
             # Find the minimum length of the two chromosomes.
             min_length: int = min(len(child_1), len(child_2))
 
+            # Edge case: Quick exit if the
+            # minimum length less than two.
+            if min_length < 2:
+                return parent1.clone(), parent2.clone()
+            # _end_if_
+
             # Select randomly a crossover point from [1, min_length-1].
             idx: int = self.rng.integers(1, high=min_length, dtype=int)
 
