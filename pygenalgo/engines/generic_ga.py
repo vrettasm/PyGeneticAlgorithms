@@ -425,7 +425,7 @@ class GenericGA:
         if not any(f == best_fit and p == previous_best
                    for p, f in zip(population_i, fit_list_i)):
             # Get a position at randon.
-            locus: int = int(self.rng_GA.integers(len(population_i)))
+            locus: int = self.rng_GA.integers(len(population_i))
 
             # Replace it with the previous best.
             population_i[locus] = previous_best
