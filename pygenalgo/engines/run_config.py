@@ -58,7 +58,7 @@ class RunConfig:
     '''
 
     # SSGA settings.
-    num_parents: int = 2
+    num_parents: Optional[int] = 2
     '''
     Set the number of parents to two (steady state GA version only).
     '''
