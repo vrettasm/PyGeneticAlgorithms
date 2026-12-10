@@ -43,24 +43,25 @@ class HalfUniformCrossover(CrossoverOperator):
         # If the crossover probability is higher than a uniformly
         # random value and the parents aren't identical apply the
         # changes.
-        if self.is_operator_applicable() and (parent1 != parent2):
+        if self.is_operator_applicable():
+
+            # Find differences in the genomes.
+            diff_indices: list[int] = [
+                i for i, (g1, g2) in enumerate(zip(parent1.genome,
+                                                   parent2.genome)) if g1 != g2
+            ]
+
+            # Edge case:  Quick exit if the
+            # differences are less than two.
+            if len(diff_indices) < 2:
+                return parent1.clone(), parent2.clone()
+            # _end_if_
 
             # Create the 1st offspring genome list.
             child_1: list[Gene] = parent1.clone_genome()
 
             # Create the 2nd offspring genome list.
             child_2: list[Gene] = parent2.clone_genome()
-
-            # Find differences in the genomes.
-            diff_indices: list[int] = [
-                i for i, (g1, g2) in enumerate(zip(child_1, child_2)) if g1 != g2
-            ]
-
-            # Edge case: Quick exit if the
-            # differences are less than two.
-            if len(diff_indices) < 2:
-                return parent1.clone(), parent2.clone()
-            # _end_if_
 
             # Determine exactly half to swap.
             n_swap: int = len(diff_indices) // 2
