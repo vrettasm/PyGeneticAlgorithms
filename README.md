@@ -37,8 +37,12 @@ close the parallel pool). So the default setting here is "parallel=False". Regar
 in parallel mode by definition.
 
   > **NEWS**:
-  > The latest release will include a new engine:
-  > 1. SteadyStateGA
+  > The latest release will include:
+  > 1. a new SteadyStateGA engine
+  > 2. handling of edge cases in several operators
+  > 3. silent bug fixes
+  > 4. optimizations in several operators
+  > 5. small updates in the API
   >
 
 The current implementation provides (out of the box) a wide variety of genetic operators, including:
