@@ -50,6 +50,7 @@
 <li class="toctree-l6"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA"><code class="docutils literal notranslate"><span class="pre">GenericGA</span></code></a><ul>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.MAX_CPUs"><code class="docutils literal notranslate"><span class="pre">GenericGA.MAX_CPUs</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.adapt_probabilities"><code class="docutils literal notranslate"><span class="pre">GenericGA.adapt_probabilities()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.apply_elitism"><code class="docutils literal notranslate"><span class="pre">GenericGA.apply_elitism()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.best_chromosome"><code class="docutils literal notranslate"><span class="pre">GenericGA.best_chromosome()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.best_n"><code class="docutils literal notranslate"><span class="pre">GenericGA.best_n()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.clear_all"><code class="docutils literal notranslate"><span class="pre">GenericGA.clear_all()</span></code></a></li>
@@ -557,7 +558,7 @@
 <span class="sd">    :return: the &#39;n choose 2&#39;, or C(n, 2).</span>
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="c1"># Sanity check #1.</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n_size</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n_size</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n_size</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;&#39;n_size&#39; must be an integer.&quot;</span><span class="p">)</span>
     <span class="c1"># _end_if_</span>
 
@@ -808,7 +809,7 @@
 
 <div class="viewcode-block" id="SubPopulation">
 <a class="viewcode-back" href="../../../pygenalgo.utils.html#pygenalgo.utils.auxiliary.SubPopulation">[docs]</a>
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SubPopulation</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Auxiliary class container used in the IslandModelGA</span>

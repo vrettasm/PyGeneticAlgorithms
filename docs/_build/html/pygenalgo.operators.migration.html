@@ -53,6 +53,7 @@
 <li class="toctree-l6"><a class="reference internal" href="pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA"><code class="docutils literal notranslate"><span class="pre">GenericGA</span></code></a><ul>
 <li class="toctree-l7"><a class="reference internal" href="pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.MAX_CPUs"><code class="docutils literal notranslate"><span class="pre">GenericGA.MAX_CPUs</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.adapt_probabilities"><code class="docutils literal notranslate"><span class="pre">GenericGA.adapt_probabilities()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.apply_elitism"><code class="docutils literal notranslate"><span class="pre">GenericGA.apply_elitism()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.best_chromosome"><code class="docutils literal notranslate"><span class="pre">GenericGA.best_chromosome()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.best_n"><code class="docutils literal notranslate"><span class="pre">GenericGA.best_n()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.clear_all"><code class="docutils literal notranslate"><span class="pre">GenericGA.clear_all()</span></code></a></li>
@@ -633,8 +634,7 @@ falls back to ring migration to preserve gene flow among islands.</p>
 <span class="sig-name descname"><span class="pre">migrate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">islands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="pygenalgo.utils.html#pygenalgo.utils.auxiliary.SubPopulation" title="pygenalgo.utils.auxiliary.SubPopulation"><span class="pre">SubPopulation</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/pygenalgo/operators/migration/hypercube_migration.html#HypercubeMigration.migrate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pygenalgo.operators.migration.hypercube_migration.HypercubeMigration.migrate" title="Link to this definition"></a></dt>
 <dd><p>Perform hypercube migration.</p>
 <p>Each island sends its best chromosome to every hypercube neighbor.
-The receiving island replaces one randomly selected chromosome for
-each incoming migrant.</p>
+The receiving island replaces the one with the worst fitness value.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>islands</strong> – list[SubPopulation].</p>

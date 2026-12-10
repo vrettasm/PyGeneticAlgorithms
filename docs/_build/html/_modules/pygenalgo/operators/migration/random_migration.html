@@ -50,6 +50,7 @@
 <li class="toctree-l6"><a class="reference internal" href="../../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA"><code class="docutils literal notranslate"><span class="pre">GenericGA</span></code></a><ul>
 <li class="toctree-l7"><a class="reference internal" href="../../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.MAX_CPUs"><code class="docutils literal notranslate"><span class="pre">GenericGA.MAX_CPUs</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.adapt_probabilities"><code class="docutils literal notranslate"><span class="pre">GenericGA.adapt_probabilities()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="../../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.apply_elitism"><code class="docutils literal notranslate"><span class="pre">GenericGA.apply_elitism()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.best_chromosome"><code class="docutils literal notranslate"><span class="pre">GenericGA.best_chromosome()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.best_n"><code class="docutils literal notranslate"><span class="pre">GenericGA.best_n()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.clear_all"><code class="docutils literal notranslate"><span class="pre">GenericGA.clear_all()</span></code></a></li>
@@ -517,11 +518,7 @@
              
   <h1>Source code for pygenalgo.operators.migration.random_migration</h1><div class="highlight"><pre>
 <span></span><span class="sd">&quot;&quot;&quot; Random migration module. &quot;&quot;&quot;</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">attrgetter</span>
-
 <span class="c1"># Custom code imports.</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pygenalgo.genome.chromosome</span><span class="w"> </span><span class="kn">import</span> <span class="n">Chromosome</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygenalgo.utils.auxiliary</span><span class="w"> </span><span class="kn">import</span> <span class="n">SubPopulation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygenalgo.operators.migration.migration_operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">MigrationOperator</span>
 
@@ -561,28 +558,18 @@
 
         <span class="c1"># Perform the migration with a specified probability</span>
         <span class="c1"># and only if we have more than 1 active populations.</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_operator_applicable</span><span class="p">()</span> <span class="ow">and</span> <span class="n">n_active</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="c1"># Define the key.</span>
-            <span class="n">key_sort</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">attrgetter</span><span class="p">(</span><span class="s2">&quot;fitness&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">n_active</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_operator_applicable</span><span class="p">():</span>
 
-            <span class="c1"># First find the best individual chromosome</span>
-            <span class="c1"># FROM EACH island (and clone it).</span>
-            <span class="n">best_chromosomes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
-                <span class="nb">max</span><span class="p">(</span><span class="n">island</span><span class="o">.</span><span class="n">population</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">key_sort</span><span class="p">)</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
-                <span class="k">for</span> <span class="n">island</span> <span class="ow">in</span> <span class="n">islands</span>
-            <span class="p">]</span>
+            <span class="c1"># First find the best individual chromosomes.</span>
+            <span class="n">best_chromosomes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_best_chromosomes</span><span class="p">(</span><span class="n">islands</span><span class="p">)</span>
 
-            <span class="c1"># Compute all available indices.</span>
-            <span class="n">all_indices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n_active</span><span class="p">))</span>
+            <span class="c1"># Go through all the best chromosomes.</span>
+            <span class="k">for</span> <span class="n">source_idx</span><span class="p">,</span> <span class="n">best_c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">best_chromosomes</span><span class="p">):</span>
+                <span class="c1"># Select a random integer.</span>
+                <span class="n">r_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">n_active</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 
-            <span class="c1"># Go through all the indices.</span>
-            <span class="k">for</span> <span class="n">source_idx</span> <span class="ow">in</span> <span class="n">all_indices</span><span class="p">:</span>
-                <span class="c1"># Omit the current index without rebuilding a full list.</span>
-                <span class="n">valid_destinations</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">all_indices</span><span class="p">[:</span><span class="n">source_idx</span><span class="p">]</span> <span class="o">+</span>
-                                                 <span class="n">all_indices</span><span class="p">[</span><span class="n">source_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:])</span>
-
-                <span class="c1"># Pick a random destination index.</span>
-                <span class="n">dest_idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">valid_destinations</span><span class="p">)</span>
+                <span class="c1"># Omit the current index (i.e. source_idx).</span>
+                <span class="n">dest_idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">r_id</span> <span class="k">if</span> <span class="n">r_id</span> <span class="o">&lt;</span> <span class="n">source_idx</span> <span class="k">else</span> <span class="n">r_id</span> <span class="o">+</span> <span class="mi">1</span>
 
                 <span class="c1"># Get the island it points to.</span>
                 <span class="n">dest_island</span> <span class="o">=</span> <span class="n">islands</span><span class="p">[</span><span class="n">dest_idx</span><span class="p">]</span>
@@ -591,7 +578,7 @@
                 <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_worst_index</span><span class="p">(</span><span class="n">dest_island</span><span class="o">.</span><span class="n">population</span><span class="p">)</span>
 
                 <span class="c1"># Overwrite the worst target chromosome with the best.</span>
-                <span class="n">dest_island</span><span class="o">.</span><span class="n">population</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">best_chromosomes</span><span class="p">[</span><span class="n">source_idx</span><span class="p">]</span>
+                <span class="n">dest_island</span><span class="o">.</span><span class="n">population</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">best_c</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
             <span class="c1"># _end_for_</span>
 
             <span class="c1"># Increase the migration counter.</span>

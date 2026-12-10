@@ -50,6 +50,7 @@
 <li class="toctree-l6"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA"><code class="docutils literal notranslate"><span class="pre">GenericGA</span></code></a><ul>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.MAX_CPUs"><code class="docutils literal notranslate"><span class="pre">GenericGA.MAX_CPUs</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.adapt_probabilities"><code class="docutils literal notranslate"><span class="pre">GenericGA.adapt_probabilities()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.apply_elitism"><code class="docutils literal notranslate"><span class="pre">GenericGA.apply_elitism()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.best_chromosome"><code class="docutils literal notranslate"><span class="pre">GenericGA.best_chromosome()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.best_n"><code class="docutils literal notranslate"><span class="pre">GenericGA.best_n()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.clear_all"><code class="docutils literal notranslate"><span class="pre">GenericGA.clear_all()</span></code></a></li>
@@ -762,7 +763,7 @@
 
 <span class="sd">        :return: a &quot;deep-copy&quot; of the object.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="n">Chromosome</span><span class="p">(</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_genome</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fitness</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">Chromosome</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">clone_genome</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fitness</span><span class="p">)</span></div>
 
     <span class="c1"># _end_def_</span>
 

@@ -50,6 +50,7 @@
 <li class="toctree-l6"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA"><code class="docutils literal notranslate"><span class="pre">GenericGA</span></code></a><ul>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.MAX_CPUs"><code class="docutils literal notranslate"><span class="pre">GenericGA.MAX_CPUs</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.adapt_probabilities"><code class="docutils literal notranslate"><span class="pre">GenericGA.adapt_probabilities()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.apply_elitism"><code class="docutils literal notranslate"><span class="pre">GenericGA.apply_elitism()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.best_chromosome"><code class="docutils literal notranslate"><span class="pre">GenericGA.best_chromosome()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.best_n"><code class="docutils literal notranslate"><span class="pre">GenericGA.best_n()</span></code></a></li>
 <li class="toctree-l7"><a class="reference internal" href="../../../pygenalgo.engines.html#pygenalgo.engines.generic_ga.GenericGA.clear_all"><code class="docutils literal notranslate"><span class="pre">GenericGA.clear_all()</span></code></a></li>
@@ -674,7 +675,10 @@
 <span class="sd">        :return: None.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># Use the random function to set a new value at the data.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_func</span><span class="p">()</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_datum</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_func</span><span class="p">()</span>
+
+        <span class="c1"># Ensure the valid flag is set accurately.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_valid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_datum</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span></div>
 
     <span class="c1"># _end_def_</span>
 
@@ -829,19 +833,18 @@
         <span class="c1"># Avoid deepcopy if it is not necessary.</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_datum</span><span class="p">,</span> <span class="n">Gene</span><span class="o">.</span><span class="n">_IMMUTABLE_TYPES</span><span class="p">):</span>
             <span class="c1"># Simple copy of the datum.</span>
-            <span class="nb">setattr</span><span class="p">(</span><span class="n">new_object</span><span class="p">,</span> <span class="s2">&quot;_datum&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_datum</span><span class="p">)</span>
+            <span class="n">new_object</span><span class="o">.</span><span class="n">_datum</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_datum</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="c1"># Deepcopy ONLY the datum because it</span>
             <span class="c1"># might be a complex mutable object.</span>
-            <span class="nb">setattr</span><span class="p">(</span><span class="n">new_object</span><span class="p">,</span> <span class="s2">&quot;_datum&quot;</span><span class="p">,</span>
-                    <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_datum</span><span class="p">,</span> <span class="n">memo</span><span class="p">))</span>
+            <span class="n">new_object</span><span class="o">.</span><span class="n">_datum</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_datum</span><span class="p">,</span> <span class="n">memo</span><span class="p">)</span>
         <span class="c1"># _end_if_</span>
 
         <span class="c1"># Simply copy the function handle.</span>
-        <span class="nb">setattr</span><span class="p">(</span><span class="n">new_object</span><span class="p">,</span> <span class="s2">&quot;_func&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_func</span><span class="p">)</span>
+        <span class="n">new_object</span><span class="o">.</span><span class="n">_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_func</span>
 
         <span class="c1"># Simply copy the boolean flag.</span>
-        <span class="nb">setattr</span><span class="p">(</span><span class="n">new_object</span><span class="p">,</span> <span class="s2">&quot;_valid&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_valid</span><span class="p">)</span>
+        <span class="n">new_object</span><span class="o">.</span><span class="n">_valid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_valid</span>
 
         <span class="c1"># Return identical instance.</span>
         <span class="k">return</span> <span class="n">new_object</span></div>
