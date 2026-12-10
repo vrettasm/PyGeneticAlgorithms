@@ -43,6 +43,12 @@ class PositionBasedCrossover(CrossoverOperator):
             # Get the size of the chromosomes.
             number_of_genes: int = len(parent1)
 
+            # Edge case: Quick exit if the
+            # minimum length less than two.
+            if number_of_genes < 2:
+                return parent1.clone(), parent2.clone()
+            # _end_if_
+
             # Select randomly a number of crossover points.
             number_of_points: int = self.rng.integers(1,
                                                       high=number_of_genes-1,
