@@ -82,7 +82,7 @@ class IslandManager:
         :return: None.
         """
         # Ensure correct type.
-        if not isinstance(new_idx, int):
+        if isinstance(new_idx, bool) or not isinstance(new_idx, int):
             raise TypeError(f"{self.__class__.__name__}: "
                             f"new index must be an integer.")
         # _end_if_
