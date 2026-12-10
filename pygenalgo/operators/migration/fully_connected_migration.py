@@ -48,10 +48,9 @@ class FullyConnectedMigration(MigrationOperator):
             # Define the key.
             key_sort: Callable = attrgetter("fitness")
 
-            # First find the best individual chromosome
-            # FROM EACH island.
+            # Snapshot the best chromosome from each island.
             best_chromosomes: list[tuple[int, Chromosome]] = [
-                (island.id, max(island.population, key=key_sort).clone())
+                (island.id, max(island.population, key=key_sort))
                 for island in islands
             ]
 
@@ -65,14 +64,10 @@ class FullyConnectedMigration(MigrationOperator):
                     if island.id == c_id:
                         continue
 
-                    # Get the population size of the destination island.
-                    pop_size: int = len(island.population)
+                    # Select the individual with the lowest fitness.
+                    idx: int = self._find_worst_index(island.population)
 
-                    # Select randomly one individual chromosome.
-                    idx: int = self.rng.integers(pop_size, dtype=int)
-
-                    # Replace the randomly selected chromosome with
-                    # the pre-selected best one from the list above.
+                    # Replace the chromosome with the lowest fitness.
                     island.population[idx] = best_c.clone()
             # _end_for_
 
