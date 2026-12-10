@@ -1,5 +1,5 @@
 """ Boltzmann selection operator module. """
-from math import fsum, exp, isclose
+from math import fsum, exp, isfinite
 
 # Custom code imports.
 from pygenalgo.genome.chromosome import Chromosome
@@ -65,6 +65,11 @@ class BoltzmannSelector(SelectionOperator):
         # Extract raw fitness values.
         all_fitness: list[float] = [p.fitness for p in population]
 
+        # Guard against NaN or Inf values (or an empty population);
+        if not all_fitness or not all(isfinite(f) for f in all_fitness):
+            return self._safety_option(population)
+        # _end_if
+
         # Find the maximum for numerical stability.
         max_fitness: float = max(all_fitness)
 
@@ -80,12 +85,6 @@ class BoltzmannSelector(SelectionOperator):
 
         # Calculate sum of all fitness weights.
         sum_fitness: float = fsum(exp_fitness)
-
-        # Fallback to uniform random selection if sum_fitness
-        # is effectively zero.
-        if isclose(sum_fitness, 0.0, abs_tol=1e-12):
-            return self._safety_option(population)
-        # _end_if_
 
         # Calculate the selection probabilities (Boltzmann distribution).
         selection_probs: list[float] = [
