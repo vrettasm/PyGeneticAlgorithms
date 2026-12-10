@@ -192,8 +192,8 @@ class IslandModelGA(GenericGA):
             "avg": [], "std": [], "prob_crossx": [], "prob_mutate": []
         }
 
-        # Initialize this auxiliary parameter to a large number.
-        avg_fitness_0: float = 1.0e+100
+        # Initialize this auxiliary parameter to a very large number.
+        avg_fitness_0: float = 1.0e+300
 
         # WARNING: -- This step is SUPER CRITICAL for
         # the correct execution of the remaining code.
