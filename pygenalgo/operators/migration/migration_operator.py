@@ -1,8 +1,13 @@
 """ Migration operator module. """
+from operator import attrgetter
+
 # Custom code imports.
 from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.utils.auxiliary import SubPopulation
 from pygenalgo.operators.genetic_operator import GeneticOperator
+
+# Module-level C-speed fitness accessor.
+_FITNESS_KEY = attrgetter("fitness")
 
 
 class MigrationOperator(GeneticOperator):
@@ -65,6 +70,22 @@ class MigrationOperator(GeneticOperator):
         """
         return min(range(len(population)),
                    key=lambda i: population[i].fitness)
+    # _end_def_
+
+    @staticmethod
+    def _get_best_chromosomes(islands: list[SubPopulation]) -> list[Chromosome]:
+        """
+        Returns a list containing the best chromosome reference
+        from each island. Callers should '.clone()' each chromosome
+        upon insertion into a target island.
+
+        :param islands: list[SubPopulation].
+        :return: list[Chromosome] aligned by index with 'islands'.
+        """
+        return [
+            max(island.population, key=_FITNESS_KEY)
+            for island in islands
+        ]
     # _end_def_
 
     def __call__(self, islands: list[SubPopulation]) -> None:
