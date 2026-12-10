@@ -300,19 +300,18 @@ class Gene:
         # Avoid deepcopy if it is not necessary.
         if isinstance(self._datum, Gene._IMMUTABLE_TYPES):
             # Simple copy of the datum.
-            setattr(new_object, "_datum", self._datum)
+            new_object._datum = self._datum
         else:
             # Deepcopy ONLY the datum because it
             # might be a complex mutable object.
-            setattr(new_object, "_datum",
-                    deepcopy(self._datum, memo))
+            new_object._datum = deepcopy(self._datum, memo)
         # _end_if_
 
         # Simply copy the function handle.
-        setattr(new_object, "_func", self._func)
+        new_object._func = self._func
 
         # Simply copy the boolean flag.
-        setattr(new_object, "_valid", self._valid)
+        new_object._valid = self._valid
 
         # Return identical instance.
         return new_object
