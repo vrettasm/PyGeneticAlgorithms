@@ -33,13 +33,14 @@ class IslandSelector(SelectionOperator):
         # Call the super() constructor with an initial probability.
         super().__init__(selection_probability=select_probability)
 
-        # Create an IslandManager to handle the operators.
-        self._items: IslandManager = IslandManager(operators=select_ops)
-
         # Sanity check.
         if any(not isinstance(op, SelectionOperator) for op in select_ops):
             raise TypeError(f"{self.__class__.__name__}: "
                             f"'select_ops' items must be of type SelectionOperator.")
+        # _end_if_
+
+        # Create an IslandManager to handle the operators.
+        self._items: IslandManager = IslandManager(operators=select_ops)
     # _end_def_
 
     @property
