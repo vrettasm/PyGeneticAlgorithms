@@ -34,13 +34,13 @@ class IslandCrossover(CrossoverOperator):
         # probability values of the genetic operators in the _items.
         super().__init__(crossover_probability=crossover_probability)
 
-        # Create an IslandManager to handle the operators.
-        self._items: IslandManager = IslandManager(operators=crossx_ops)
-
         # Sanity check: correct Type.
         if any(not isinstance(op, CrossoverOperator) for op in crossx_ops):
             raise TypeError(f"{self.__class__.__name__}: "
                             f"'crossx_ops' items must be of type CrossoverOperator.")
+
+        # Create an IslandManager to handle the operators.
+        self._items: IslandManager = IslandManager(operators=crossx_ops)
     # _end_def_
 
     @property
