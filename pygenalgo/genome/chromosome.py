@@ -225,7 +225,7 @@ class Chromosome:
 
         :return: a "deep-copy" of the object.
         """
-        return Chromosome(deepcopy(self._genome), self._fitness)
+        return Chromosome(self.clone_genome(), self._fitness)
     # _end_def_
 
     def __eq__(self, other: object) -> bool:
