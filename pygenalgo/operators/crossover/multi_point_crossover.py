@@ -64,8 +64,8 @@ class MultiPointCrossover(CrossoverOperator):
             # _end_def_
 
             # Select randomly the crossover points and sort them.
-            loci = sorted(self.rng.choice(range(1, min_length), size=num_points,
-                                          replace=False, shuffle=False))
+            loci = sorted(self.rng.choice(min_length - 1, size=num_points,
+                                          replace=False, shuffle=False) + 1)
 
             # Create a list with 'boundary' indices.
             boundaries: list[int] = [0, *loci, min_length]
