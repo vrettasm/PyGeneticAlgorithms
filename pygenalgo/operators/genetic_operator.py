@@ -233,7 +233,7 @@ class GeneticOperator:
         if prob == 0.0:
             return False
 
-        # Edge case: 1.0
+        # Edge case: 1.0.
         if prob == 1.0:
             return True
 
