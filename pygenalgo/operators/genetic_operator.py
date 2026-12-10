@@ -4,8 +4,7 @@ from functools import wraps
 from typing import (Any, Callable, Optional)
 
 # Third party imports.
-import numpy as np
-from numpy import asarray
+from numpy import asarray, isinf, isnan
 from numpy.typing import ArrayLike, NDArray
 from numpy.random import default_rng, Generator
 
@@ -268,12 +267,12 @@ class GeneticOperator:
                              f"Lower and Upper limits shapes do not match.")
 
         # Fail fast on NaN values to protect boundary logic.
-        if np.isnan(lower_lim).any() or np.isnan(upper_lim).any():
+        if isnan(lower_lim).any() or isnan(upper_lim).any():
             raise ValueError(f"{self.__class__.__name__}: "
                              f"Limits cannot contain NaN values.")
 
         # Fail fast on Inf values to protect boundary logic.
-        if np.isinf(lower_lim).any() or np.isinf(upper_lim).any():
+        if isinf(lower_lim).any() or isinf(upper_lim).any():
             raise ValueError(f"{self.__class__.__name__}: "
                              f"Limits cannot contain Inf values.")
 
