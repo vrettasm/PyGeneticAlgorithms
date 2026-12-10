@@ -1,9 +1,5 @@
 """ Ring migration module. """
-from typing import Callable
-from operator import attrgetter
-
 # Custom code imports.
-from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.utils.auxiliary import SubPopulation
 from pygenalgo.operators.migration.migration_operator import MigrationOperator
 
@@ -41,15 +37,9 @@ class RingMigration(MigrationOperator):
         # Perform the migration with a specified probability
         # and only if we have more than 1 active populations.
         if n_active > 1 and self.is_operator_applicable():
-            # Define the key.
-            key_sort: Callable = attrgetter("fitness")
 
-            # First find the best individual chromosome
-            # FROM EACH island.
-            best_chromosomes: list[Chromosome] = [
-                max(island.population, key=key_sort).clone()
-                for island in islands
-            ]
+            # First find the best individual chromosomes.
+            best_chromosomes = self._get_best_chromosomes(islands)
 
             # Go through all the destination islands.
             for i, island in enumerate(islands):
@@ -58,9 +48,8 @@ class RingMigration(MigrationOperator):
                 # fitness to be replaced.
                 idx: int = self._find_worst_index(island.population)
 
-                # Replace the worst chromosome with the best one
-                # from its left.
-                island.population[idx] = best_chromosomes[i - 1]
+                # Overwrite the worst target chromosome with the best.
+                island.population[idx] = best_chromosomes[i - 1].clone()
             # _end_for_
 
             # Increase the migration counter.

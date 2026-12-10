@@ -1,10 +1,8 @@
 """ Star connected migration module. """
-from operator import attrgetter
-
 # Custom code imports.
 from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.utils.auxiliary import SubPopulation
-from pygenalgo.operators.migration.migration_operator import MigrationOperator
+from pygenalgo.operators.migration.migration_operator import (MigrationOperator, _FITNESS_KEY)
 
 
 class StarConnectedMigration(MigrationOperator):
@@ -46,7 +44,7 @@ class StarConnectedMigration(MigrationOperator):
 
             # Then find its best individual chromosome.
             best_chromosome: Chromosome = max(islands[hub_k].population,
-                                              key=attrgetter("fitness"))
+                                              key=_FITNESS_KEY)
             # Go through all the other destinations.
             for n, island in enumerate(islands):
                 # Skip self migration.
@@ -57,8 +55,8 @@ class StarConnectedMigration(MigrationOperator):
                 # fitness to be replaced.
                 idx: int = self._find_worst_index(island.population)
 
-                # Replace the randomly selected chromosome with
-                # the pre-selected best one from the list above.
+                # Replace the chromosome with the lowest fitness value
+                # with the pre-selected best one from the list above.
                 island.population[idx] = best_chromosome.clone()
             # _end_for_
 

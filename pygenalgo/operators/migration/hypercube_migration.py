@@ -1,9 +1,5 @@
 """ Hypercube migration module. """
-from typing import Callable
-from operator import attrgetter
-
 # Custom code imports.
-from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.utils.auxiliary import SubPopulation
 from pygenalgo.operators.migration.ring_migration import RingMigration
 from pygenalgo.operators.migration.migration_operator import MigrationOperator
@@ -40,8 +36,7 @@ class HypercubeMigration(MigrationOperator):
         Perform hypercube migration.
 
         Each island sends its best chromosome to every hypercube neighbor.
-        The receiving island replaces one randomly selected chromosome for
-        each incoming migrant.
+        The receiving island replaces the one with the worst fitness value.
 
         :param islands: list[SubPopulation].
 
@@ -74,16 +69,8 @@ class HypercubeMigration(MigrationOperator):
             # Obtain the hypercube dimension.
             dimension: int = n_active.bit_length() - 1
 
-            # Define the key.
-            key_sort: Callable = attrgetter("fitness")
-
-            # Snapshot the best chromosome from every island before any
-            # migration occurs. This prevents migrations in the current
-            # round from affecting later source selections.
-            best_chromosomes: list[tuple[int, Chromosome]] = [
-                (n, max(island.population, key=key_sort).clone())
-                for n, island in enumerate(islands)
-            ]
+            # First find the best individual chromosomes.
+            best_chromosomes = self._get_best_chromosomes(islands)
 
             # Each dimension corresponds to one bit position.
             # Flipping that bit identifies one hypercube neighbor.
@@ -98,7 +85,7 @@ class HypercubeMigration(MigrationOperator):
             #     bit = 0     -> 010 XOR 001 = 011 -> island 3
             #     bit = 1     -> 010 XOR 010 = 000 -> island 0
             #     bit = 2     -> 010 XOR 100 = 110 -> island 6
-            for source_id, best_chromosome in best_chromosomes:
+            for source_id, best_c in enumerate(best_chromosomes):
                 # Find the destination islands for each source.
                 for bit in range(dimension):
                     # Compute the destination index.
@@ -111,9 +98,9 @@ class HypercubeMigration(MigrationOperator):
                     # fitness to be replaced.
                     idx: int = self._find_worst_index(dest_population)
 
-                    # Insert a clone so that islands do not share
-                    # the same mutable chromosome object.
-                    dest_population[idx] = best_chromosome.clone()
+                    # Insert a clone so that islands don't
+                    # share the same mutable chromosome.
+                    dest_population[idx] = best_c.clone()
             # _end_for_
 
             # Increase the migration counter.

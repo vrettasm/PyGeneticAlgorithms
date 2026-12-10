@@ -1,13 +1,9 @@
 """ Random graph migration module. """
-from typing import Callable
-from operator import attrgetter
-
 # Third party imports.
 import numpy as np
 from numpy.typing import NDArray
 
 # Custom code imports.
-from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.utils.auxiliary import SubPopulation
 from pygenalgo.operators.migration.migration_operator import MigrationOperator
 
@@ -47,15 +43,9 @@ class RandomGraphMigration(MigrationOperator):
         # Perform the migration with a specified probability
         # and only if we have more than 1 active populations.
         if n_active > 1 and self.is_operator_applicable():
-            # Define the key.
-            key_sort: Callable = attrgetter("fitness")
 
-            # First find the best individual chromosome
-            # FROM EACH island.
-            best_chromosomes: list[tuple[int, Chromosome]] = [
-                (n, max(island.population, key=key_sort).clone())
-                for n, island in enumerate(islands)
-            ]
+            # First find the best individual chromosomes.
+            best_chromosomes = self._get_best_chromosomes(islands)
 
             # Generate a random matrix of True and False.
             neighbour: NDArray = self.rng.integers(0, 2,
@@ -65,7 +55,7 @@ class RandomGraphMigration(MigrationOperator):
             np.fill_diagonal(neighbour, False)
 
             # Go through all the best chromosomes.
-            for n, best_c in best_chromosomes:
+            for n, best_c in enumerate(best_chromosomes):
 
                 # Check all other destination neighbors.
                 for k, is_available in enumerate(neighbour[n]):
@@ -77,8 +67,7 @@ class RandomGraphMigration(MigrationOperator):
                         # fitness to be replaced.
                         idx: int = self._find_worst_index(islands[k].population)
 
-                        # Replace the randomly selected chromosome with
-                        # the pre-selected best one from the list above.
+                        # Replace the chromosome with the lowest fitness.
                         islands[k].population[idx] = best_c.clone()
             # _end_for_
 

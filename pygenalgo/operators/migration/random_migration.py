@@ -1,9 +1,5 @@
 """ Random migration module. """
-from typing import Callable
-from operator import attrgetter
-
 # Custom code imports.
-from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.utils.auxiliary import SubPopulation
 from pygenalgo.operators.migration.migration_operator import MigrationOperator
 
@@ -40,27 +36,17 @@ class RandomMigration(MigrationOperator):
         # Perform the migration with a specified probability
         # and only if we have more than 1 active populations.
         if n_active > 1 and self.is_operator_applicable():
-            # Define the key.
-            key_sort: Callable = attrgetter("fitness")
 
-            # First find the best individual chromosome
-            # FROM EACH island (and clone it).
-            best_chromosomes: list[Chromosome] = [
-                max(island.population, key=key_sort).clone()
-                for island in islands
-            ]
+            # First find the best individual chromosomes.
+            best_chromosomes = self._get_best_chromosomes(islands)
 
-            # Compute all available indices.
-            all_indices: list[int] = list(range(n_active))
+            # Go through all the best chromosomes.
+            for source_idx, best_c in enumerate(best_chromosomes):
+                # Select a random integer.
+                r_id: int = self.rng.integers(n_active - 1)
 
-            # Go through all the indices.
-            for source_idx in all_indices:
-                # Omit the current index without rebuilding a full list.
-                valid_destinations: list[int] = (all_indices[:source_idx] +
-                                                 all_indices[source_idx + 1:])
-
-                # Pick a random destination index.
-                dest_idx: int = self.rng.choice(valid_destinations)
+                # Omit the current index (i.e. source_idx).
+                dest_idx: int = r_id if r_id < source_idx else r_id + 1
 
                 # Get the island it points to.
                 dest_island = islands[dest_idx]
@@ -69,7 +55,7 @@ class RandomMigration(MigrationOperator):
                 idx: int = self._find_worst_index(dest_island.population)
 
                 # Overwrite the worst target chromosome with the best.
-                dest_island.population[idx] = best_chromosomes[source_idx]
+                dest_island.population[idx] = best_c.clone()
             # _end_for_
 
             # Increase the migration counter.

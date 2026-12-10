@@ -1,9 +1,5 @@
 """ Fully connected migration module. """
-from typing import Callable
-from operator import attrgetter
-
 # Custom code imports.
-from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.utils.auxiliary import SubPopulation
 from pygenalgo.operators.migration.migration_operator import MigrationOperator
 
@@ -45,23 +41,18 @@ class FullyConnectedMigration(MigrationOperator):
         # Perform the migration with a specified probability
         # and only if we have more than 1 active populations.
         if n_active > 1 and self.is_operator_applicable():
-            # Define the key.
-            key_sort: Callable = attrgetter("fitness")
 
-            # Snapshot the best chromosome from each island.
-            best_chromosomes: list[tuple[int, Chromosome]] = [
-                (island.id, max(island.population, key=key_sort))
-                for island in islands
-            ]
+            # First find the best individual chromosomes.
+            best_chromosomes = self._get_best_chromosomes(islands)
 
             # Go through all the best chromosomes.
-            for c_id, best_c in best_chromosomes:
+            for src_idx, best_c in enumerate(best_chromosomes):
 
                 # Check all destination islands.
-                for island in islands:
+                for dest_idx, island in enumerate(islands):
 
                     # Prevents self migration.
-                    if island.id == c_id:
+                    if src_idx == dest_idx:
                         continue
 
                     # Select the individual with the lowest fitness.
