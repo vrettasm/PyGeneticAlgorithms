@@ -7,8 +7,8 @@ from collections import defaultdict
 
 # Third party code.
 from numpy import nanmean
-from joblib import (Parallel, delayed)
 from numpy.random import (SeedSequence, default_rng, Generator)
+from joblib import (Parallel, delayed)
 
 # Custom PyGenaAlgo code.
 from pygenalgo.engines._logger import logger
@@ -177,6 +177,10 @@ class IslandModelGA(GenericGA):
         # Use the state from a fresh bit generator to update rng_GA.
         self.rng_GA.bit_generator.state = rng.bit_generator.state
 
+        # Reset the worker-local evaluation count
+        # so the main process can sum accurately.
+        self._f_evals = 0
+
         # Keeps track of the convergence/termination of the
         # population along with the iteration that happened.
         has_converged: tuple[bool, int] = (False, epochs)
@@ -294,7 +298,7 @@ class IslandModelGA(GenericGA):
         # Compute the elapsed time (in seconds).
         elapsed_time: float = time.perf_counter() - time_t0
 
-        return island, has_converged, local_stats, elapsed_time
+        return island, has_converged, local_stats, elapsed_time, self._f_evals
     # _end_def_
 
     def run(self, config: Optional[RunConfig] = None) -> None:
@@ -310,7 +314,7 @@ class IslandModelGA(GenericGA):
         config = config or RunConfig()
 
         # Reset stats dictionary.
-        self.stats.clear()
+        self.clear_all()
 
         # Initial random split of the total population in active
         # subpopulations. In this context 'active' means that is
@@ -454,7 +458,10 @@ class IslandModelGA(GenericGA):
                     for res in results_i:
 
                         # Extract the results.
-                        island, has_converged, local_stats, elapsed_time = res
+                        island, has_converged, local_stats, elapsed_time, worker_evals = res
+
+                        # Update total function evaluations.
+                        self._f_evals += worker_evals
 
                         # Extract the island id locally.
                         island_id: int = island.id
@@ -524,6 +531,13 @@ class IslandModelGA(GenericGA):
 
                     # Here we call the migration policy.
                     self._migrate_op(active_population)
+
+                    # Stop early if the maximum function evaluation budget is exhausted.
+                    if config.f_max_eval is not None and self.f_evals >= config.f_max_eval:
+                        logger.warning("%s reached the maximum number of function evaluations: %d",
+                                       self.__class__.__name__, config.f_max_eval)
+                        break
+                    # _end_if_
                 # _end_for_
             # _end_with_
 
@@ -554,7 +568,10 @@ class IslandModelGA(GenericGA):
             for res_n in results:
 
                 # Extract the results.
-                island, has_converged, local_stats, elapsed_time = res_n
+                island, has_converged, local_stats, elapsed_time, worker_evals = res_n
+
+                # Update total evaluations.
+                self._f_evals += worker_evals
 
                 # Extract the island id locally.
                 island_id: int = island.id
