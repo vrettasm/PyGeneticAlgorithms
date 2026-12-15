@@ -281,6 +281,10 @@ class GeneticOperator:
             raise ValueError(f"{self.__class__.__name__}: "
                              f"Lower and Upper limits are set incorrectly.")
 
+        # Prevent accidental writing.
+        lower_lim.flags.writeable = False
+        upper_lim.flags.writeable = False
+
         # Return the validated arrays.
         return lower_lim, upper_lim
     # _end_def_
