@@ -384,7 +384,7 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
     _norm: Callable = np.linalg.norm
 
     # Iterate through all vectors.
-    for i in range(n_rows):
+    for i in range(n_rows - 1):
         # Compute the Euclidean norm of the 'i-th' element with
         # the rest of them.
         dist_x[i, i+1:] = _norm(x_pos[i] - x_pos[i + 1:], axis=1)
