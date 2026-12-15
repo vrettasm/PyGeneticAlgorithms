@@ -63,7 +63,7 @@ def reflect_boundary(value: Number, low: Number, high: Number) -> Number:
     relative_value: float = (value - low) % (2 * span)
 
     # If the value is in the second half of the cycle
-    # (span -> 2*span), it is currently reflecting
+    # (span ----> 2*span), it is currently reflecting
     # back from the high boundary.
     if relative_value > span:
         return high - (relative_value - span)
