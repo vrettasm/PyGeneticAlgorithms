@@ -90,7 +90,7 @@ def _dominance_batch(sample_points: NDArray, eps_arr: NDArray) -> NDArray:
     # Subtract all points (from all other points).
     diff: NDArray = sample_points[:, None, :] - sample_points[None, :, :]
 
-    # Covert eps to [1, 1, n_dims].
+    # Convert eps to [1, 1, n_dims].
     eps_batch = eps_arr[None, None, :]
 
     # This condition is for maximization problems.
