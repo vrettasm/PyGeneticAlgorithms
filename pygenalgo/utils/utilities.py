@@ -418,10 +418,10 @@ def two_indices_fast(rng: Generator, num: int,
         raise ValueError("'num' must be more than one.")
 
     # Pick a random 'i' in [0, num).
-    i: int = rng.integers(num, dtype=int)
+    i: int = rng.integers(num)
 
     # Pick another random 'k' in [0, num-1).
-    k: int = rng.integers(num-1, dtype=int)
+    k: int = rng.integers(num-1)
 
     # If the flag is set to True.
     if in_order:
