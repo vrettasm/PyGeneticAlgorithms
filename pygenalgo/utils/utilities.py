@@ -123,12 +123,17 @@ def _dominance_loop(sample_points: NDArray, eps_arr: NDArray) -> NDArray:
     # Initialize all sample points as Pareto optimal.
     is_pareto: NDArray = np.ones(n_points, dtype=bool)
 
+    # Local reference of np.all.
+    np_all: Callable = np.all
+
+    # Local reference of np.any.
+    np_any: Callable = np.any
+
     # Check all pairs once, bidirectionally.
     for i in range(n_points):
 
         # If i-th point is already dominated.
         if not is_pareto[i]:
-            # Skip.
             continue
 
         # Compare i against all later points (j > i).
@@ -136,19 +141,18 @@ def _dominance_loop(sample_points: NDArray, eps_arr: NDArray) -> NDArray:
 
             # If j is already dominated.
             if not is_pareto[j]:
-                # Skip.
                 continue
 
             # Compute difference once (reuse for both checks).
             diff: NDArray = sample_points[i] - sample_points[j]
 
             # Check if i dominates j.
-            i_dominates_j: NDArray = (np.all(diff >= -eps_loop) &
-                                      np.any(diff > eps_loop))
+            i_dominates_j: NDArray = (np_all(diff >= -eps_loop) &
+                                      np_any(diff > eps_loop))
 
             # Check if j dominates i (reverse the comparison).
-            j_dominates_i: NDArray = (np.all(-diff >= -eps_loop) &
-                                      np.any(-diff > eps_loop))
+            j_dominates_i: NDArray = (np_all(-diff >= -eps_loop) &
+                                      np_any(-diff > eps_loop))
             if i_dominates_j:
                 # Flag for skipping.
                 is_pareto[j] = False
