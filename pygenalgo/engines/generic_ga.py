@@ -406,8 +406,8 @@ class GenericGA:
 
         :return: None.
         """
-        # Fallback to the engine's current best chromosome
-        # if not explicitly provided.
+        # Fallback to the engine's current best
+        # chromosome if not explicitly provided.
         if previous_best is None:
             previous_best = self.best_chromosome()
         # _end_if_
