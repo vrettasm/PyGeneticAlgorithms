@@ -156,7 +156,7 @@ class GenericGA:
         # Allow only the positive values.
         if value < 0:
             raise ValueError(f"{self.__class__.__name__}: "
-                             f"Iteration value should be positive")
+                             f"Iteration value should be positive: {value}")
 
         # Update the iteration value.
         self._iteration: int = value
