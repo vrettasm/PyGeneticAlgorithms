@@ -151,7 +151,7 @@ class GenericGA:
         # NOTE: In Python bool is a subclass of int!
         if not isinstance(value, int) or isinstance(value, bool):
             raise TypeError(f"{self.__class__.__name__}: "
-                            f"Iteration value should be int")
+                            f"Iteration value should be int.")
 
         # Allow only the positive values.
         if value < 0:
