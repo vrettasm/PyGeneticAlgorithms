@@ -128,7 +128,7 @@ class GenericGA:
 
         :return: the random number generator.
         """
-        return self.rng_GA
+        return GenericGA.rng_GA
     # _end_def_
 
     @property
