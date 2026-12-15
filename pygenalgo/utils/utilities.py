@@ -343,11 +343,12 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
     distance metric. It is a tailored version for the purposes of the multimodal
     operation mode.
 
-    :param x_pos: a ndarray of positions. The dimensions of the input array should be
-                  [n_rows, n_cols], where n_rows is the number of particles and n_cols
-                  are the number of positions. In special 3D cases the input can have
-                  a shape of [n_sample, n_rows, n_cols], in these cases the input will
-                  be first reshaped to [n_sample, (n_rows*n_cols)] before we continue.
+    :param x_pos: a ndarray of positions. The  dimensions of the  input array should
+                  be [n_rows, n_cols],  where n_rows is the number  of particles and
+                  n_cols are the number of positions.  In special 3D cases the input
+                  can have a shape of [n_sample, n_rows, n_cols], in these cases the
+                  input will be first reshaped to [n_sample, (n_rows*n_cols)] before
+                  we continue.
 
     :param scaled: boolean flag that allows the input array to be scaled, using the
                    MaxAbsScaler, before computing the distances.
