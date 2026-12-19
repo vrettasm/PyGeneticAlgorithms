@@ -21,6 +21,8 @@ class ExponentialRankSelector(SelectionOperator):
         avoids scale-dependency issues (such as negative fitness values) while maintaining
         strong selective pressure on top-performing individuals to accelerate convergence.
     """
+    # Define once at the class level to avoid recreation per call.
+    _KEY_SORT: Callable = attrgetter("fitness")
 
     def __init__(self, select_probability: float = 1.0, c_base: float = 0.95) -> None:
         """
@@ -114,13 +116,10 @@ class ExponentialRankSelector(SelectionOperator):
         # Get the (cached) probability distribution.
         selection_probs: list[float] = ExponentialRankSelector.probabilities(pop_size,
                                                                              c_base=self._items)
-        # Define the key.
-        key_sort: Callable = attrgetter("fitness")
-
         # Sort the population in ascending order using fitness.
         # - Worst individual is at index 0 (rank 1).
         # - Best individual is at index pop_size-1 (rank pop_size).
-        sorted_population = sorted(population, key=key_sort)
+        sorted_population = sorted(population, key=self._KEY_SORT)
 
         # Select the new individuals (indexes).
         index = self.rng.choice(pop_size,

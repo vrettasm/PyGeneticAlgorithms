@@ -27,6 +27,8 @@ class TournamentSelector(SelectionOperator):
         landscapes.
 
     """
+    # Define once at the class level to avoid recreation per call.
+    _KEY_SORT: Callable = attrgetter("fitness")
 
     def __init__(self, select_probability: float = 1.0, k: int = 5) -> None:
         """
@@ -86,12 +88,9 @@ class TournamentSelector(SelectionOperator):
             for _ in range(num_parents)
         ], dtype=int)
 
-        # Define the key.
-        key_sort: Callable = attrgetter("fitness")
-
         # Extract the new individuals.
         new_parents: list[Chromosome] = [
-            max((population[k] for k in row), key=key_sort)
+            max((population[k] for k in row), key=self._KEY_SORT)
             for row in contestants
         ]
 

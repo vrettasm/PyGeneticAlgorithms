@@ -23,6 +23,8 @@ class TruncationSelector(SelectionOperator):
         retain essential diversity.
 
     """
+    # Define once at the class level to avoid recreation per call.
+    _KEY_SORT: Callable = attrgetter("fitness")
 
     def __init__(self, select_probability: float = 1.0, p: float = 0.3) -> None:
         """
@@ -62,13 +64,10 @@ class TruncationSelector(SelectionOperator):
 
         :return: the selected parents population (as list of chromosomes).
         """
-        # Define the key.
-        key_sort: Callable = attrgetter("fitness")
-
         # Sort the population in descending order using
         # their fitness value.
         sorted_population: list[Chromosome] = sorted(
-            population, key=key_sort, reverse=True
+            population, key=self._KEY_SORT, reverse=True
         )
 
         # Get the population size.

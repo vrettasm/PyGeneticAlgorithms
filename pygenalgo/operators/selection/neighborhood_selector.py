@@ -29,6 +29,8 @@ class NeighborhoodSelector(SelectionOperator):
         exploitation in broader landscapes.
 
     """
+    # Define once at the class level to avoid recreation per call.
+    _KEY_SORT: Callable = attrgetter("fitness")
 
     def __init__(self, select_probability: float = 1.0, n_nearest: int = 5) -> None:
         """
@@ -72,12 +74,9 @@ class NeighborhoodSelector(SelectionOperator):
         # a notion of a 'neighborhood' for each chromosome.
         neighborhood: NDArray = x_sorted[:, :self._items]
 
-        # Define the key.
-        key_sort: Callable = attrgetter("fitness")
-
         # Return the new parents.
         return [
-            max((population[k] for k in row), key=key_sort)
+            max((population[k] for k in row), key=self._KEY_SORT)
             for row in neighborhood
         ]
     # _end_def_
