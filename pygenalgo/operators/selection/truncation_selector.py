@@ -79,9 +79,9 @@ class TruncationSelector(SelectionOperator):
 
         # Select the new parents using only the higher
         # percentage '%' of the old population indexes.
-        index = self.rng.choice(upper_value,
-                                size=self._resolve_num_parents(pop_size),
-                                replace=True, shuffle=False)
+        index = self.rng.integers(low=0,
+                                  high=upper_value,
+                                  size=self._resolve_num_parents(pop_size))
 
         # Return the new parents (individuals).
         return [sorted_population[i] for i in index]
