@@ -1,9 +1,9 @@
 """ Island model GA module. """
 import time
 from math import isclose
-from typing import Optional
 from operator import attrgetter
 from collections import defaultdict
+from typing import Optional, Callable
 
 # Third party code.
 from numpy import nanmean
@@ -69,6 +69,8 @@ class IslandModelGA(GenericGA):
         each one evolving its own (sub)-population. Optionally we can
         allow "migration", among the best individuals from each island.
     """
+    # Define once at the class level to avoid recreation per call.
+    _KEY_SORT: Callable = attrgetter("fitness")
 
     # Object variables (specific for the IslandModel).
     __slots__ = ("_migrate_op", "_num_islands", "_termination_order",
@@ -257,7 +259,7 @@ class IslandModelGA(GenericGA):
                 # value from the old subpopulation of the current island.
                 previous_best: Chromosome | None = max(
                     (p for p in island.population if p.fitness is not None),
-                    key=attrgetter("fitness"), default=None
+                    key=self._KEY_SORT, default=None
                 )
 
                 # Apply elitism (only for one chromosome).

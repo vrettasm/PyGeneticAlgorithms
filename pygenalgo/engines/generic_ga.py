@@ -41,7 +41,6 @@ class GenericGA:
         (or engine). It provides the common variables and functionality that all GA
         models should share.
     """
-
     rng_GA: Generator = default_rng()
     """
     Random Number Generator for the whole class.
@@ -51,6 +50,9 @@ class GenericGA:
     """
     Set the maximum number of CPUs (at least one).
     """
+
+    # Define once at the class level to avoid recreation per call.
+    _KEY_SORT: Callable = attrgetter("fitness")
 
     # Object variables.
     __slots__ = ("population", "fitness_func", "_select_op", "_crossx_op",
@@ -335,13 +337,10 @@ class GenericGA:
 
         :return: Return the chromosome with the highest fitness.
         """
-        # Define the key.
-        key_sort: Callable = attrgetter("fitness")
-
         # Return the chromosome with the highest fitness.
         return max(
             (p for p in self.population if p.fitness is not None),
-            key=key_sort, default=None
+            key=self._KEY_SORT, default=None
         )
     # _end_def_
 
@@ -352,13 +351,10 @@ class GenericGA:
 
         :return: Return the chromosome with the lowest fitness.
         """
-        # Define the key.
-        key_sort: Callable = attrgetter("fitness")
-
         # Return the chromosome with the lowest fitness.
         return min(
             (p for p in self.population if p.fitness is not None),
-            key=key_sort, default=None
+            key=self._KEY_SORT, default=None
         )
     # _end_def_
 
@@ -391,7 +387,7 @@ class GenericGA:
 
         # Return the best 'n' chromosomes.
         return heapq.nlargest(n, valid_population,
-                              key=attrgetter("fitness"))
+                              key=self._KEY_SORT)
     # _end_def_
 
     def apply_elitism(self, population_i: list[Chromosome],
