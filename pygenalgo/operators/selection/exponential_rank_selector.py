@@ -1,7 +1,5 @@
 """ Exponential rank selector module. """
 from math import fsum
-from typing import Callable
-from operator import attrgetter
 from functools import lru_cache
 
 # Custom code imports.
@@ -21,8 +19,6 @@ class ExponentialRankSelector(SelectionOperator):
         avoids scale-dependency issues (such as negative fitness values) while maintaining
         strong selective pressure on top-performing individuals to accelerate convergence.
     """
-    # Define once at the class level to avoid recreation per call.
-    _KEY_SORT: Callable = attrgetter("fitness")
 
     def __init__(self, select_probability: float = 1.0, c_base: float = 0.95) -> None:
         """

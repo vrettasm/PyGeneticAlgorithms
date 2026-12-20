@@ -1,7 +1,5 @@
 """ Linear rank selector module. """
 from math import fsum
-from typing import Callable
-from operator import attrgetter
 from functools import lru_cache
 
 # Custom code imports.
@@ -25,8 +23,6 @@ class LinearRankSelector(SelectionOperator):
         the optimization process in evolutionary computation models.
 
     """
-    # Define once at the class level to avoid recreation per call.
-    _KEY_SORT: Callable = attrgetter("fitness")
 
     def __init__(self, select_probability: float = 1.0, eta: float = 2.0) -> None:
         """

@@ -1,7 +1,4 @@
 """ Neighborhood selector module. """
-from typing import Callable
-from operator import attrgetter
-
 # Third party import.
 import numpy as np
 from numpy.typing import NDArray
@@ -29,8 +26,6 @@ class NeighborhoodSelector(SelectionOperator):
         exploitation in broader landscapes.
 
     """
-    # Define once at the class level to avoid recreation per call.
-    _KEY_SORT: Callable = attrgetter("fitness")
 
     def __init__(self, select_probability: float = 1.0, n_nearest: int = 5) -> None:
         """

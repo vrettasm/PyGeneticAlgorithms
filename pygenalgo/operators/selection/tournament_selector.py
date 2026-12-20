@@ -1,7 +1,4 @@
 """ Tournament selector module. """
-from typing import Callable
-from operator import attrgetter
-
 # Third party code imports.
 from numpy.typing import NDArray
 from numpy import array as np_array
@@ -27,8 +24,6 @@ class TournamentSelector(SelectionOperator):
         landscapes.
 
     """
-    # Define once at the class level to avoid recreation per call.
-    _KEY_SORT: Callable = attrgetter("fitness")
 
     def __init__(self, select_probability: float = 1.0, k: int = 5) -> None:
         """

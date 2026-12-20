@@ -1,6 +1,7 @@
 """ Genetic Operator module. """
 from threading import Lock
 from functools import wraps
+from operator import attrgetter
 from typing import (Any, Callable, Optional)
 
 # Third party imports.
@@ -69,6 +70,9 @@ class GeneticOperator:
     We want all the genetic operators to be able to use the same exact
     value for this parameter.
     """
+
+    # Define once at the class level to avoid recreation per call.
+    _KEY_SORT: Callable = attrgetter("fitness")
 
     # Object variables.
     __slots__ = ("_probability", "_counter", "_lock", "_items")

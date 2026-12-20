@@ -1,7 +1,4 @@
 """ Truncation selection module. """
-from typing import Callable
-from operator import attrgetter
-
 # Custom code imports.
 from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.operators.genetic_operator import increase_counter
@@ -23,8 +20,6 @@ class TruncationSelector(SelectionOperator):
         retain essential diversity.
 
     """
-    # Define once at the class level to avoid recreation per call.
-    _KEY_SORT: Callable = attrgetter("fitness")
 
     def __init__(self, select_probability: float = 1.0, p: float = 0.3) -> None:
         """
