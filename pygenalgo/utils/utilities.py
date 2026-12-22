@@ -403,8 +403,8 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
         d_sq = _einsum("ij,ij->i", diff, diff)
 
         # Store symmetrically.
-        dist_x[i, j:] = d
-        dist_x[j:, i] = d
+        dist_x[i, j:] = d_sq
+        dist_x[j:, i] = d_sq
 
     # Return the array norm.
     return np.sqrt(dist_x, out=dist_x)
