@@ -325,6 +325,7 @@
 </ul>
 </li>
 <li class="toctree-l7"><a class="reference internal" href="../../../../pygenalgo.operators.selection.html#module-pygenalgo.operators.selection.select_operator">pygenalgo.operators.selection.select_operator module</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="../../../../pygenalgo.operators.selection.html#pygenalgo.operators.selection.select_operator.Population"><code class="docutils literal notranslate"><span class="pre">Population</span></code></a></li>
 <li class="toctree-l8"><a class="reference internal" href="../../../../pygenalgo.operators.selection.html#pygenalgo.operators.selection.select_operator.SelectionOperator"><code class="docutils literal notranslate"><span class="pre">SelectionOperator</span></code></a></li>
 <li class="toctree-l8"><a class="reference internal" href="../../../../pygenalgo.operators.selection.html#pygenalgo.operators.selection.select_operator.ensure_positive_fitness"><code class="docutils literal notranslate"><span class="pre">ensure_positive_fitness()</span></code></a></li>
 </ul>
@@ -519,17 +520,21 @@
   <h1>Source code for pygenalgo.operators.selection.select_operator</h1><div class="highlight"><pre>
 <span></span><span class="sd">&quot;&quot;&quot; Selection operator module. &quot;&quot;&quot;</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeAlias</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">fabs</span><span class="p">,</span> <span class="n">isclose</span>
 
 <span class="c1"># Custom code imports.</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygenalgo.genome.chromosome</span><span class="w"> </span><span class="kn">import</span> <span class="n">Chromosome</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygenalgo.operators.genetic_operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">GeneticOperator</span>
 
+<span class="c1"># Add population alias.</span>
+<span class="n">Population</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">]</span>
+
 <span class="c1"># Public interface.</span>
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;SelectionOperator&quot;</span><span class="p">,</span> <span class="s2">&quot;ensure_positive_fitness&quot;</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;SelectionOperator&quot;</span><span class="p">,</span> <span class="s2">&quot;Population&quot;</span><span class="p">,</span> <span class="s2">&quot;ensure_positive_fitness&quot;</span><span class="p">]</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_shift_up_values</span><span class="p">(</span><span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_shift_up_values</span><span class="p">(</span><span class="n">population</span><span class="p">:</span> <span class="n">Population</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Ensures that the fitness value of each chromosome is a positive</span>
 <span class="sd">    number. This is useful because some selection methods require a</span>
@@ -562,7 +567,7 @@
     <span class="k">return</span> <span class="n">all_fitness</span>
 <span class="c1"># _end_def_</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_linear_scaled_values</span><span class="p">(</span><span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_linear_scaled_values</span><span class="p">(</span><span class="n">population</span><span class="p">:</span> <span class="n">Population</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Ensures fitness values are positive for maximization selection methods.</span>
 <span class="sd">    The worst individual is assigned a baseline fitness of 1.0, and others</span>
@@ -600,7 +605,7 @@
 
 <div class="viewcode-block" id="ensure_positive_fitness">
 <a class="viewcode-back" href="../../../../pygenalgo.operators.selection.html#pygenalgo.operators.selection.select_operator.ensure_positive_fitness">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">ensure_positive_fitness</span><span class="p">(</span><span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">],</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">ensure_positive_fitness</span><span class="p">(</span><span class="n">population</span><span class="p">:</span> <span class="n">Population</span><span class="p">,</span>
                             <span class="n">mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;shift_up&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Ensures fitness values are positive, using a predefined</span>
@@ -717,7 +722,7 @@
             <span class="n">original_select</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">&quot;select&quot;</span><span class="p">]</span>
 
             <span class="nd">@wraps</span><span class="p">(</span><span class="n">original_select</span><span class="p">)</span>
-            <span class="k">def</span><span class="w"> </span><span class="nf">validated_select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">]:</span>
+            <span class="k">def</span><span class="w"> </span><span class="nf">validated_select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="n">Population</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Population</span><span class="p">:</span>
                 <span class="c1"># Check the population.</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">population</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: &quot;</span>
@@ -733,7 +738,7 @@
 
 <div class="viewcode-block" id="SelectionOperator.select">
 <a class="viewcode-back" href="../../../../pygenalgo.operators.selection.html#pygenalgo.operators.selection.select_operator.SelectionOperator.select">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="n">Population</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Population</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Abstract method that &quot;reminds&quot; the user that if they want to</span>
 <span class="sd">        create a Selection Class that inherits from here they should</span>
@@ -749,14 +754,14 @@
 
     <span class="c1"># _end_def_</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="n">Population</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Population</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        This is only a wrapper of the &quot;select&quot; method.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">population</span><span class="p">)</span>
     <span class="c1"># _end_def_</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_safety_option</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_safety_option</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="n">Population</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Population</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Select randomly the individuals from the input population,</span>
 <span class="sd">        that will be passed on to the reproduction step (crossover</span>
@@ -776,9 +781,8 @@
         <span class="n">n_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">)</span>
 
         <span class="c1"># Select all individual indices with equal probability: 1/n_size.</span>
-        <span class="n">random_index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">n_size</span><span class="p">,</span>
-                                       <span class="n">size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_resolve_num_parents</span><span class="p">(</span><span class="n">n_size</span><span class="p">),</span>
-                                       <span class="n">replace</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">random_index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="n">n_size</span><span class="p">,</span>
+                                         <span class="n">size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_resolve_num_parents</span><span class="p">(</span><span class="n">n_size</span><span class="p">))</span>
         <span class="c1"># Return the new parents.</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">population</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">random_index</span><span class="p">]</span></div>
 

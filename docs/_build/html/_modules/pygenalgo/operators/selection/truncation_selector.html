@@ -325,6 +325,7 @@
 </ul>
 </li>
 <li class="toctree-l7"><a class="reference internal" href="../../../../pygenalgo.operators.selection.html#module-pygenalgo.operators.selection.select_operator">pygenalgo.operators.selection.select_operator module</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="../../../../pygenalgo.operators.selection.html#pygenalgo.operators.selection.select_operator.Population"><code class="docutils literal notranslate"><span class="pre">Population</span></code></a></li>
 <li class="toctree-l8"><a class="reference internal" href="../../../../pygenalgo.operators.selection.html#pygenalgo.operators.selection.select_operator.SelectionOperator"><code class="docutils literal notranslate"><span class="pre">SelectionOperator</span></code></a></li>
 <li class="toctree-l8"><a class="reference internal" href="../../../../pygenalgo.operators.selection.html#pygenalgo.operators.selection.select_operator.ensure_positive_fitness"><code class="docutils literal notranslate"><span class="pre">ensure_positive_fitness()</span></code></a></li>
 </ul>
@@ -519,9 +520,8 @@
   <h1>Source code for pygenalgo.operators.selection.truncation_selector</h1><div class="highlight"><pre>
 <span></span><span class="sd">&quot;&quot;&quot; Truncation selection module. &quot;&quot;&quot;</span>
 <span class="c1"># Custom code imports.</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pygenalgo.genome.chromosome</span><span class="w"> </span><span class="kn">import</span> <span class="n">Chromosome</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygenalgo.operators.genetic_operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">increase_counter</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pygenalgo.operators.selection.select_operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">SelectionOperator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pygenalgo.operators.selection.select_operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">SelectionOperator</span><span class="p">,</span> <span class="n">Population</span>
 
 
 <div class="viewcode-block" id="TruncationSelector">
@@ -572,7 +572,7 @@
 <div class="viewcode-block" id="TruncationSelector.select">
 <a class="viewcode-back" href="../../../../pygenalgo.operators.selection.html#pygenalgo.operators.selection.truncation_selector.TruncationSelector.select">[docs]</a>
     <span class="nd">@increase_counter</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="n">Population</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Population</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Select the individuals, from the input population, that will be</span>
 <span class="sd">        passed on to the next genetic operations of crossover and mutation</span>
@@ -584,7 +584,7 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># Sort the population in descending order using</span>
         <span class="c1"># their fitness value.</span>
-        <span class="n">sorted_population</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Chromosome</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+        <span class="n">sorted_population</span><span class="p">:</span> <span class="n">Population</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
             <span class="n">population</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_KEY_SORT</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span>
         <span class="p">)</span>
 
