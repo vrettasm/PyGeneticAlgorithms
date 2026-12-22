@@ -375,7 +375,10 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
     if scaled:
         # Find the max value on each column.
         col_max = np.max(np.abs(x_pos), axis=0)
-        col_max = np.where(col_max == 0.0, 1.0, col_max)
+
+        # In-place boolean mask avoids
+        # allocating a new array.
+        col_max[col_max == 0.0] = 1.0
 
         # Scale with the MaxAbsScaler.
         x_pos = x_pos / col_max
