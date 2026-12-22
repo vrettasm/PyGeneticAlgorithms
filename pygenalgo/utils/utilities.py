@@ -383,7 +383,7 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
     # _end_if_
 
     # Create a square matrix with zeros.
-    dist_x = np.zeros((n_rows, n_rows), dtype=float)
+    dist_x: NDArray = np.zeros((n_rows, n_rows), dtype=float)
 
     # Local copy (reference) of the norm function.
     _norm: Callable = np.linalg.norm
