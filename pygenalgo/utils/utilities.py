@@ -400,7 +400,7 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
 
         # Compute row-wise sum of squares in one pass
         # (this avoids the temporary diff**2 array).
-        d = _einsum("ij,ij->i", diff, diff)
+        d_sq = _einsum("ij,ij->i", diff, diff)
 
         # Store symmetrically.
         dist_x[i, j:] = d
