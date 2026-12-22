@@ -391,9 +391,11 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
 
     # Iterate through all vectors.
     for i in range(n_rows - 1):
-        # Compute the Euclidean norm of the 'i-th' element with
-        # the rest of them.
-        dist_x[i, i+1:] = _norm(x_pos[i] - x_pos[i + 1:], axis=1)
+        # Next row pointer.
+        j: int = i + 1
+
+        # Compute differences once.
+        diff = x_pos[i] - x_pos[j:]
 
         # Since the array is symmetric store the result in the
         # 'i-th' column too.
