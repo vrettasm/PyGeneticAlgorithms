@@ -249,9 +249,8 @@ class SelectionOperator(GeneticOperator):
         n_size: int = len(population)
 
         # Select all individual indices with equal probability: 1/n_size.
-        random_index = self.rng.choice(n_size,
-                                       size=self._resolve_num_parents(n_size),
-                                       replace=True, shuffle=False)
+        random_index = self.rng.integers(low=0, high=n_size,
+                                         size=self._resolve_num_parents(n_size))
         # Return the new parents.
         return [population[i] for i in random_index]
     # _end_def_
