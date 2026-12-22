@@ -387,8 +387,7 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
     # Create a square matrix with zeros.
     dist_x: NDArray = np.zeros((n_rows, n_rows), dtype=float)
 
-    # Local copy (reference) of the NumPy functions.
-    _sqrt: Callable = np.sqrt
+    # Local copy (reference) of the NumPy function.
     _einsum: Callable = np.einsum
 
     # Iterate through all vectors.
@@ -399,15 +398,16 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
         # Compute differences once.
         diff = x_pos[i] - x_pos[j:]
 
-        # Compute the Euclidean norm of the 'i-th'
-        # element with the rest of them.
-        d = _sqrt(_einsum("ij,ij->i", diff, diff))
+        # Compute row-wise sum of squares in one pass
+        # (this avoids the temporary diff**2 array).
+        d = _einsum("ij,ij->i", diff, diff)
 
         # Store symmetrically.
         dist_x[i, j:] = d
         dist_x[j:, i] = d
 
-    return dist_x
+    # Return the array norm.
+    return np.sqrt(dist_x, out=dist_x)
 # _end_def_
 
 def two_indices_fast(rng: Generator, num: int,
