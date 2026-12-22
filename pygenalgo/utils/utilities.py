@@ -385,8 +385,9 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
     # Create a square matrix with zeros.
     dist_x: NDArray = np.zeros((n_rows, n_rows), dtype=float)
 
-    # Local copy (reference) of the norm function.
-    _norm: Callable = np.linalg.norm
+    # Local copy (reference) of the NumPy functions.
+    _sqrt: Callable = np.sqrt
+    _einsum: Callable = np.einsum
 
     # Iterate through all vectors.
     for i in range(n_rows - 1):
