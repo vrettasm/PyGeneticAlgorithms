@@ -62,16 +62,17 @@ class NeighborhoodSelector(SelectionOperator):
         # Compute the pairwise Euclidean distances.
         pairwise_dists: NDArray = np_cdist(x_pos, scaled=True)
 
-        # Sort the distances and get their indexes.
-        x_sorted: NDArray = np.argsort(pairwise_dists, axis=1)
+        # Extract number of neighbors.
+        k: int = self._items
 
-        # Make a view of the first '_items'. This provides
-        # a notion of a 'neighborhood' for each chromosome.
-        neighborhood: NDArray = x_sorted[:, :self._items]
-
+        # Partition to get the k smallest distance indices
+        # per row, in O(n) time. This provides a notion of
+        # a 'neighborhood' for each chromosome.
+        neighborhood: NDArray = np.argpartition(pairwise_dists,
+                                                kth=k - 1, axis=1)[:, :k]
         # Return the new parents.
         return [
-            max((population[k] for k in row), key=self._KEY_SORT)
+            max((population[idx] for idx in row), key=self._KEY_SORT)
             for row in neighborhood
         ]
     # _end_def_
