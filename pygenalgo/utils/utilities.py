@@ -373,8 +373,7 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
 
     # Check if we want the input data to be scaled.
     if scaled:
-        # Ensure that if a column has only zeros
-        # we will avoid division by zero.
+        # Find the max value on each column.
         col_max = np.max(np.abs(x_pos), axis=0)
         col_max = np.where(col_max == 0.0, 1.0, col_max)
 
