@@ -365,7 +365,7 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
         n_samples, n_rows, n_cols = x_pos.shape
 
         # Reshape it by combining the n_rows and n_cols.
-        x_pos = x_pos.reshape((n_samples, n_rows * n_cols), copy=False)
+        x_pos = x_pos.reshape((n_samples, n_rows * n_cols))
     # _end_if_
 
     # Get the number of rows/cols.
