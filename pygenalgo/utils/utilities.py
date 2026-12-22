@@ -368,8 +368,8 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
         x_pos = x_pos.reshape((n_samples, n_rows * n_cols))
     # _end_if_
 
-    # Get the number of rows/cols.
-    n_rows, n_cols = x_pos.shape
+    # Get the number of rows.
+    n_rows: int = x_pos.shape[0]
 
     # Check if we want the input data to be scaled.
     if scaled:
@@ -398,13 +398,16 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
         # Compute differences once.
         diff = x_pos[i] - x_pos[j:]
 
+        # Temporary slice of array.
+        row_slice = dist_x[i, j:]
+
         # Compute row-wise sum of squares in one pass
         # (this avoids the temporary diff*diff array).
-        d_sq = _einsum("ij,ij->i", diff, diff)
+        _einsum("ij,ij->i", diff, diff, out=row_slice)
 
-        # Store symmetrically.
-        dist_x[i, j:] = d_sq
-        dist_x[j:, i] = d_sq
+        # Mirror into the symmetric lower
+        # triangular column slice.
+        dist_x[j:, i] = row_slice
 
     # Return the array norm.
     return np.sqrt(dist_x, out=dist_x)
