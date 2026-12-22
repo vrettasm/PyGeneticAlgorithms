@@ -397,9 +397,13 @@ def np_cdist(x_pos: NDArray, scaled: bool = False) -> NDArray:
         # Compute differences once.
         diff = x_pos[i] - x_pos[j:]
 
-        # Since the array is symmetric store the result in the
-        # 'i-th' column too.
-        dist_x[:, i] = dist_x[i, :]
+        # Compute the Euclidean norm of the 'i-th'
+        # element with the rest of them.
+        d = _sqrt(_einsum("ij,ij->i", diff, diff))
+
+        # Store symmetrically.
+        dist_x[i, j:] = d
+        dist_x[j:, i] = d
 
     return dist_x
 # _end_def_
