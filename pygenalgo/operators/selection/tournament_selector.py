@@ -4,9 +4,8 @@ from numpy.typing import NDArray
 from numpy import array as np_array
 
 # Custom code imports.
-from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.operators.genetic_operator import increase_counter
-from pygenalgo.operators.selection.select_operator import SelectionOperator
+from pygenalgo.operators.selection.select_operator import SelectionOperator, Population
 
 
 class TournamentSelector(SelectionOperator):
@@ -53,7 +52,7 @@ class TournamentSelector(SelectionOperator):
     # _end_def_
 
     @increase_counter
-    def select(self, population: list[Chromosome]) -> list[Chromosome]:
+    def select(self, population: Population) -> Population:
         """
         Select the individuals, from the input population that will be
         passed on to the next genetic operations of crossover and mutation
@@ -84,7 +83,7 @@ class TournamentSelector(SelectionOperator):
         ], dtype=int)
 
         # Extract the new individuals.
-        new_parents: list[Chromosome] = [
+        new_parents: Population = [
             max((population[k] for k in row), key=self._KEY_SORT)
             for row in contestants
         ]

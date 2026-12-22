@@ -1,16 +1,20 @@
 """ Selection operator module. """
 from functools import wraps
+from typing import TypeAlias
 from math import fabs, isclose
 
 # Custom code imports.
 from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.operators.genetic_operator import GeneticOperator
 
+# Add population alias.
+Population: TypeAlias = list[Chromosome]
+
 # Public interface.
-__all__ = ["SelectionOperator", "ensure_positive_fitness"]
+__all__ = ["SelectionOperator", "Population", "ensure_positive_fitness"]
 
 
-def _shift_up_values(population: list[Chromosome]) -> list[float]:
+def _shift_up_values(population: Population) -> list[float]:
     """
     Ensures that the fitness value of each chromosome is a positive
     number. This is useful because some selection methods require a
@@ -43,7 +47,7 @@ def _shift_up_values(population: list[Chromosome]) -> list[float]:
     return all_fitness
 # _end_def_
 
-def _linear_scaled_values(population: list[Chromosome]) -> list[float]:
+def _linear_scaled_values(population: Population) -> list[float]:
     """
     Ensures fitness values are positive for maximization selection methods.
     The worst individual is assigned a baseline fitness of 1.0, and others
@@ -79,7 +83,7 @@ def _linear_scaled_values(population: list[Chromosome]) -> list[float]:
     ]
 # _end_def_
 
-def ensure_positive_fitness(population: list[Chromosome],
+def ensure_positive_fitness(population: Population,
                             mode: str = "shift_up") -> list[float]:
     """
     Ensures fitness values are positive, using a predefined
@@ -193,7 +197,7 @@ class SelectionOperator(GeneticOperator):
             original_select = cls.__dict__["select"]
 
             @wraps(original_select)
-            def validated_select(self, population: list[Chromosome]) -> list[Chromosome]:
+            def validated_select(self, population: Population) -> Population:
                 # Check the population.
                 if not population:
                     raise ValueError(f"{self.__class__.__name__}: "
@@ -207,7 +211,7 @@ class SelectionOperator(GeneticOperator):
             setattr(cls, "select", validated_select)
     # _end_def_
 
-    def select(self, population: list[Chromosome]) -> list[Chromosome]:
+    def select(self, population: Population) -> Population:
         """
         Abstract method that "reminds" the user that if they want to
         create a Selection Class that inherits from here they should
@@ -222,14 +226,14 @@ class SelectionOperator(GeneticOperator):
                                   f"You should implement this method!")
     # _end_def_
 
-    def __call__(self, population: list[Chromosome]) -> list[Chromosome]:
+    def __call__(self, population: Population) -> Population:
         """
         This is only a wrapper of the "select" method.
         """
         return self.select(population)
     # _end_def_
 
-    def _safety_option(self, population: list[Chromosome]) -> list[Chromosome]:
+    def _safety_option(self, population: Population) -> Population:
         """
         Select randomly the individuals from the input population,
         that will be passed on to the reproduction step (crossover

@@ -2,9 +2,9 @@
 from math import fsum, isclose
 
 # Custom code imports.
-from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.operators.genetic_operator import increase_counter
 from pygenalgo.operators.selection.select_operator import (SelectionOperator,
+                                                           Population,
                                                            ensure_positive_fitness)
 
 
@@ -35,7 +35,7 @@ class RouletteWheelSelector(SelectionOperator):
     # _end_def_
 
     @increase_counter
-    def select(self, population: list[Chromosome]) -> list[Chromosome]:
+    def select(self, population: Population) -> Population:
         """
         Select the individuals, from the input population, that will be
         passed on to the next genetic operations of crossover and mutation

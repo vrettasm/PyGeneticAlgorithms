@@ -5,9 +5,9 @@ from bisect import bisect_left
 from itertools import accumulate
 
 # Custom code imports.
-from pygenalgo.genome.chromosome import Chromosome
 from pygenalgo.operators.genetic_operator import increase_counter
 from pygenalgo.operators.selection.select_operator import (SelectionOperator,
+                                                           Population,
                                                            ensure_positive_fitness)
 
 
@@ -34,7 +34,7 @@ class StochasticUniversalSelector(SelectionOperator):
     # _end_def_
 
     @increase_counter
-    def select(self, population: list[Chromosome]) -> list[Chromosome]:
+    def select(self, population: Population) -> Population:
         """
         Select the individuals, from the input population, that will be
         passed on to the next genetic operations of crossover and mutation
@@ -80,7 +80,7 @@ class StochasticUniversalSelector(SelectionOperator):
         cum_sum_fit: list[float] = list(accumulate(all_fitness))
 
         # Use optimized C-level binary search to extract individuals.
-        new_parents: list[Chromosome] = [
+        new_parents: Population = [
             population[min(bisect_left(cum_sum_fit, p), pop_size - 1)]
             for p in pointers
         ]
