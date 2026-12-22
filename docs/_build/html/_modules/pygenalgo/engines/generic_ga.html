@@ -562,7 +562,6 @@
 <span class="sd">        (or engine). It provides the common variables and functionality that all GA</span>
 <span class="sd">        models should share.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
-
     <span class="n">rng_GA</span><span class="p">:</span> <span class="n">Generator</span> <span class="o">=</span> <span class="n">default_rng</span><span class="p">()</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Random Number Generator for the whole class.</span>
@@ -572,6 +571,9 @@
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Set the maximum number of CPUs (at least one).</span>
 <span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c1"># Define once at the class level to avoid recreation per call.</span>
+    <span class="n">_KEY_SORT</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">attrgetter</span><span class="p">(</span><span class="s2">&quot;fitness&quot;</span><span class="p">)</span>
 
     <span class="c1"># Object variables.</span>
     <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;population&quot;</span><span class="p">,</span> <span class="s2">&quot;fitness_func&quot;</span><span class="p">,</span> <span class="s2">&quot;_select_op&quot;</span><span class="p">,</span> <span class="s2">&quot;_crossx_op&quot;</span><span class="p">,</span>
@@ -649,7 +651,7 @@
 
 <span class="sd">        :return: the random number generator.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng_GA</span>
+        <span class="k">return</span> <span class="n">GenericGA</span><span class="o">.</span><span class="n">rng_GA</span>
     <span class="c1"># _end_def_</span>
 
     <span class="nd">@property</span>
@@ -669,11 +671,15 @@
 
 <span class="sd">        :param value: (int).</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Check for correct type and allow only the positive values.</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: Iteration value &quot;</span>
-                               <span class="sa">f</span><span class="s2">&quot;should be positive &#39;int&#39;: </span><span class="si">{</span><span class="n">value</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
-        <span class="c1"># _end_if_</span>
+        <span class="c1"># NOTE: In Python bool is a subclass of int!</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: &quot;</span>
+                            <span class="sa">f</span><span class="s2">&quot;Iteration value should be int.&quot;</span><span class="p">)</span>
+
+        <span class="c1"># Allow only the positive values.</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: &quot;</span>
+                             <span class="sa">f</span><span class="s2">&quot;Iteration value should be positive: </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
 
         <span class="c1"># Update the iteration value.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_iteration</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">value</span>
@@ -866,13 +872,10 @@
 
 <span class="sd">        :return: Return the chromosome with the highest fitness.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Define the key.</span>
-        <span class="n">key_sort</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">attrgetter</span><span class="p">(</span><span class="s2">&quot;fitness&quot;</span><span class="p">)</span>
-
         <span class="c1"># Return the chromosome with the highest fitness.</span>
         <span class="k">return</span> <span class="nb">max</span><span class="p">(</span>
             <span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">population</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">fitness</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">),</span>
-            <span class="n">key</span><span class="o">=</span><span class="n">key_sort</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span>
+            <span class="n">key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_KEY_SORT</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span>
         <span class="p">)</span></div>
 
     <span class="c1"># _end_def_</span>
@@ -886,13 +889,10 @@
 
 <span class="sd">        :return: Return the chromosome with the lowest fitness.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Define the key.</span>
-        <span class="n">key_sort</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">attrgetter</span><span class="p">(</span><span class="s2">&quot;fitness&quot;</span><span class="p">)</span>
-
         <span class="c1"># Return the chromosome with the lowest fitness.</span>
         <span class="k">return</span> <span class="nb">min</span><span class="p">(</span>
             <span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">population</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">fitness</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">),</span>
-            <span class="n">key</span><span class="o">=</span><span class="n">key_sort</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span>
+            <span class="n">key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_KEY_SORT</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span>
         <span class="p">)</span></div>
 
     <span class="c1"># _end_def_</span>
@@ -928,7 +928,7 @@
 
         <span class="c1"># Return the best &#39;n&#39; chromosomes.</span>
         <span class="k">return</span> <span class="n">heapq</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">valid_population</span><span class="p">,</span>
-                              <span class="n">key</span><span class="o">=</span><span class="n">attrgetter</span><span class="p">(</span><span class="s2">&quot;fitness&quot;</span><span class="p">))</span></div>
+                              <span class="n">key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_KEY_SORT</span><span class="p">)</span></div>
 
     <span class="c1"># _end_def_</span>
 
@@ -950,8 +950,8 @@
 
 <span class="sd">        :return: None.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Fallback to the engine&#39;s current best chromosome</span>
-        <span class="c1"># if not explicitly provided.</span>
+        <span class="c1"># Fallback to the engine&#39;s current best</span>
+        <span class="c1"># chromosome if not explicitly provided.</span>
         <span class="k">if</span> <span class="n">previous_best</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">previous_best</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_chromosome</span><span class="p">()</span>
         <span class="c1"># _end_if_</span>
@@ -969,7 +969,7 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">f</span> <span class="o">==</span> <span class="n">best_fit</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">==</span> <span class="n">previous_best</span>
                    <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">population_i</span><span class="p">,</span> <span class="n">fit_list_i</span><span class="p">)):</span>
             <span class="c1"># Get a position at randon.</span>
-            <span class="n">locus</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rng_GA</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">population_i</span><span class="p">)))</span>
+            <span class="n">locus</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">GenericGA</span><span class="o">.</span><span class="n">rng_GA</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">population_i</span><span class="p">))</span>
 
             <span class="c1"># Replace it with the previous best.</span>
             <span class="n">population_i</span><span class="p">[</span><span class="n">locus</span><span class="p">]</span> <span class="o">=</span> <span class="n">previous_best</span>

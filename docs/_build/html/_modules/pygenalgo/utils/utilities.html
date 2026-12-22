@@ -587,7 +587,7 @@
     <span class="n">relative_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="p">(</span><span class="n">value</span> <span class="o">-</span> <span class="n">low</span><span class="p">)</span> <span class="o">%</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">span</span><span class="p">)</span>
 
     <span class="c1"># If the value is in the second half of the cycle</span>
-    <span class="c1"># (span -&gt; 2*span), it is currently reflecting</span>
+    <span class="c1"># (span ----&gt; 2*span), it is currently reflecting</span>
     <span class="c1"># back from the high boundary.</span>
     <span class="k">if</span> <span class="n">relative_value</span> <span class="o">&gt;</span> <span class="n">span</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">high</span> <span class="o">-</span> <span class="p">(</span><span class="n">relative_value</span> <span class="o">-</span> <span class="n">span</span><span class="p">)</span>
@@ -615,7 +615,7 @@
     <span class="c1"># Subtract all points (from all other points).</span>
     <span class="n">diff</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="n">sample_points</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">sample_points</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:]</span>
 
-    <span class="c1"># Covert eps to [1, 1, n_dims].</span>
+    <span class="c1"># Convert eps to [1, 1, n_dims].</span>
     <span class="n">eps_batch</span> <span class="o">=</span> <span class="n">eps_arr</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
 
     <span class="c1"># This condition is for maximization problems.</span>
@@ -648,12 +648,17 @@
     <span class="c1"># Initialize all sample points as Pareto optimal.</span>
     <span class="n">is_pareto</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n_points</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
 
+    <span class="c1"># Local reference of np.all.</span>
+    <span class="n">np_all</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span>
+
+    <span class="c1"># Local reference of np.any.</span>
+    <span class="n">np_any</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span>
+
     <span class="c1"># Check all pairs once, bidirectionally.</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_points</span><span class="p">):</span>
 
         <span class="c1"># If i-th point is already dominated.</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">is_pareto</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
-            <span class="c1"># Skip.</span>
             <span class="k">continue</span>
 
         <span class="c1"># Compare i against all later points (j &gt; i).</span>
@@ -661,19 +666,18 @@
 
             <span class="c1"># If j is already dominated.</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">is_pareto</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
-                <span class="c1"># Skip.</span>
                 <span class="k">continue</span>
 
             <span class="c1"># Compute difference once (reuse for both checks).</span>
             <span class="n">diff</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="n">sample_points</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">sample_points</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
 
             <span class="c1"># Check if i dominates j.</span>
-            <span class="n">i_dominates_j</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">diff</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="n">eps_loop</span><span class="p">)</span> <span class="o">&amp;</span>
-                                      <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">diff</span> <span class="o">&gt;</span> <span class="n">eps_loop</span><span class="p">))</span>
+            <span class="n">i_dominates_j</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="p">(</span><span class="n">np_all</span><span class="p">(</span><span class="n">diff</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="n">eps_loop</span><span class="p">)</span> <span class="o">&amp;</span>
+                                      <span class="n">np_any</span><span class="p">(</span><span class="n">diff</span> <span class="o">&gt;</span> <span class="n">eps_loop</span><span class="p">))</span>
 
             <span class="c1"># Check if j dominates i (reverse the comparison).</span>
-            <span class="n">j_dominates_i</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="o">-</span><span class="n">diff</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="n">eps_loop</span><span class="p">)</span> <span class="o">&amp;</span>
-                                      <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="o">-</span><span class="n">diff</span> <span class="o">&gt;</span> <span class="n">eps_loop</span><span class="p">))</span>
+            <span class="n">j_dominates_i</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="p">(</span><span class="n">np_all</span><span class="p">(</span><span class="o">-</span><span class="n">diff</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="n">eps_loop</span><span class="p">)</span> <span class="o">&amp;</span>
+                                      <span class="n">np_any</span><span class="p">(</span><span class="o">-</span><span class="n">diff</span> <span class="o">&gt;</span> <span class="n">eps_loop</span><span class="p">))</span>
             <span class="k">if</span> <span class="n">i_dominates_j</span><span class="p">:</span>
                 <span class="c1"># Flag for skipping.</span>
                 <span class="n">is_pareto</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
@@ -879,11 +883,12 @@
 <span class="sd">    distance metric. It is a tailored version for the purposes of the multimodal</span>
 <span class="sd">    operation mode.</span>
 
-<span class="sd">    :param x_pos: a ndarray of positions. The dimensions of the input array should be</span>
-<span class="sd">                  [n_rows, n_cols], where n_rows is the number of particles and n_cols</span>
-<span class="sd">                  are the number of positions. In special 3D cases the input can have</span>
-<span class="sd">                  a shape of [n_sample, n_rows, n_cols], in these cases the input will</span>
-<span class="sd">                  be first reshaped to [n_sample, (n_rows*n_cols)] before we continue.</span>
+<span class="sd">    :param x_pos: a ndarray of positions. The  dimensions of the  input array should</span>
+<span class="sd">                  be [n_rows, n_cols],  where n_rows is the number  of particles and</span>
+<span class="sd">                  n_cols are the number of positions.  In special 3D cases the input</span>
+<span class="sd">                  can have a shape of [n_sample, n_rows, n_cols], in these cases the</span>
+<span class="sd">                  input will be first reshaped to [n_sample, (n_rows*n_cols)] before</span>
+<span class="sd">                  we continue.</span>
 
 <span class="sd">    :param scaled: boolean flag that allows the input array to be scaled, using the</span>
 <span class="sd">                   MaxAbsScaler, before computing the distances.</span>
@@ -896,35 +901,52 @@
         <span class="n">n_samples</span><span class="p">,</span> <span class="n">n_rows</span><span class="p">,</span> <span class="n">n_cols</span> <span class="o">=</span> <span class="n">x_pos</span><span class="o">.</span><span class="n">shape</span>
 
         <span class="c1"># Reshape it by combining the n_rows and n_cols.</span>
-        <span class="n">x_pos</span> <span class="o">=</span> <span class="n">x_pos</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="n">n_samples</span><span class="p">,</span> <span class="n">n_rows</span> <span class="o">*</span> <span class="n">n_cols</span><span class="p">),</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">x_pos</span> <span class="o">=</span> <span class="n">x_pos</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="n">n_samples</span><span class="p">,</span> <span class="n">n_rows</span> <span class="o">*</span> <span class="n">n_cols</span><span class="p">))</span>
     <span class="c1"># _end_if_</span>
 
-    <span class="c1"># Get the number of rows/cols.</span>
-    <span class="n">n_rows</span><span class="p">,</span> <span class="n">n_cols</span> <span class="o">=</span> <span class="n">x_pos</span><span class="o">.</span><span class="n">shape</span>
+    <span class="c1"># Get the number of rows.</span>
+    <span class="n">n_rows</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">x_pos</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
     <span class="c1"># Check if we want the input data to be scaled.</span>
     <span class="k">if</span> <span class="n">scaled</span><span class="p">:</span>
-        <span class="c1"># Ensure that if a column has only zeros</span>
-        <span class="c1"># we will avoid division by zero.</span>
+        <span class="c1"># Find the max value on each column.</span>
         <span class="n">col_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x_pos</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-        <span class="n">col_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">col_max</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">col_max</span><span class="p">)</span>
+
+        <span class="c1"># In-place boolean mask avoids</span>
+        <span class="c1"># allocating a new array.</span>
+        <span class="n">col_max</span><span class="p">[</span><span class="n">col_max</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
 
         <span class="c1"># Scale with the MaxAbsScaler.</span>
         <span class="n">x_pos</span> <span class="o">=</span> <span class="n">x_pos</span> <span class="o">/</span> <span class="n">col_max</span>
     <span class="c1"># _end_if_</span>
 
     <span class="c1"># Create a square matrix with zeros.</span>
-    <span class="n">dist_x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_rows</span><span class="p">,</span> <span class="n">n_rows</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">dist_x</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_rows</span><span class="p">,</span> <span class="n">n_rows</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+    <span class="c1"># Local copy (reference) of the NumPy function.</span>
+    <span class="n">_einsum</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span>
 
     <span class="c1"># Iterate through all vectors.</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_rows</span><span class="p">):</span>
-        <span class="c1"># Compute the Euclidean norm of the &#39;i-th&#39; element with the rest of them.</span>
-        <span class="n">dist_x</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">x_pos</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">x_pos</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:,</span> <span class="p">:])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_rows</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="c1"># Next row pointer.</span>
+        <span class="n">j</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
 
-        <span class="c1"># Since the array is symmetric store the result in the &#39;i-th&#39; column too.</span>
-        <span class="n">dist_x</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">dist_x</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:]</span>
-    <span class="c1"># _end_for_</span>
-    <span class="k">return</span> <span class="n">dist_x</span></div>
+        <span class="c1"># Compute differences once.</span>
+        <span class="n">diff</span> <span class="o">=</span> <span class="n">x_pos</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">x_pos</span><span class="p">[</span><span class="n">j</span><span class="p">:]</span>
+
+        <span class="c1"># Temporary slice of array.</span>
+        <span class="n">row_slice</span> <span class="o">=</span> <span class="n">dist_x</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">:]</span>
+
+        <span class="c1"># Compute row-wise sum of squares in one pass</span>
+        <span class="c1"># (this avoids the temporary diff*diff array).</span>
+        <span class="n">_einsum</span><span class="p">(</span><span class="s2">&quot;ij,ij-&gt;i&quot;</span><span class="p">,</span> <span class="n">diff</span><span class="p">,</span> <span class="n">diff</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">row_slice</span><span class="p">)</span>
+
+        <span class="c1"># Mirror into the symmetric lower</span>
+        <span class="c1"># triangular column slice.</span>
+        <span class="n">dist_x</span><span class="p">[</span><span class="n">j</span><span class="p">:,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">row_slice</span>
+
+    <span class="c1"># Return the array norm.</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist_x</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">dist_x</span><span class="p">)</span></div>
 
 <span class="c1"># _end_def_</span>
 
@@ -952,10 +974,10 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;&#39;num&#39; must be more than one.&quot;</span><span class="p">)</span>
 
     <span class="c1"># Pick a random &#39;i&#39; in [0, num).</span>
-    <span class="n">i</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">num</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">i</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">num</span><span class="p">)</span>
 
     <span class="c1"># Pick another random &#39;k&#39; in [0, num-1).</span>
-    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">num</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">num</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
 
     <span class="c1"># If the flag is set to True.</span>
     <span class="k">if</span> <span class="n">in_order</span><span class="p">:</span>

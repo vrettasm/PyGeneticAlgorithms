@@ -518,9 +518,6 @@
              
   <h1>Source code for pygenalgo.operators.selection.neighborhood_selector</h1><div class="highlight"><pre>
 <span></span><span class="sd">&quot;&quot;&quot; Neighborhood selector module. &quot;&quot;&quot;</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">attrgetter</span>
-
 <span class="c1"># Third party import.</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
@@ -588,19 +585,17 @@
         <span class="c1"># Compute the pairwise Euclidean distances.</span>
         <span class="n">pairwise_dists</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="n">np_cdist</span><span class="p">(</span><span class="n">x_pos</span><span class="p">,</span> <span class="n">scaled</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-        <span class="c1"># Sort the distances and get their indexes.</span>
-        <span class="n">x_sorted</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">pairwise_dists</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="c1"># Extract number of neighbors.</span>
+        <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span>
 
-        <span class="c1"># Make a view of the first &#39;_items&#39;. This provides</span>
-        <span class="c1"># a notion of a &#39;neighborhood&#39; for each chromosome.</span>
-        <span class="n">neighborhood</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="n">x_sorted</span><span class="p">[:,</span> <span class="p">:</span><span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">]</span>
-
-        <span class="c1"># Define the key.</span>
-        <span class="n">key_sort</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">attrgetter</span><span class="p">(</span><span class="s2">&quot;fitness&quot;</span><span class="p">)</span>
-
+        <span class="c1"># Partition to get the k smallest distance indices</span>
+        <span class="c1"># per row, in O(n) time. This provides a notion of</span>
+        <span class="c1"># a &#39;neighborhood&#39; for each chromosome.</span>
+        <span class="n">neighborhood</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argpartition</span><span class="p">(</span><span class="n">pairwise_dists</span><span class="p">,</span>
+                                                <span class="n">kth</span><span class="o">=</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)[:,</span> <span class="p">:</span><span class="n">k</span><span class="p">]</span>
         <span class="c1"># Return the new parents.</span>
         <span class="k">return</span> <span class="p">[</span>
-            <span class="nb">max</span><span class="p">((</span><span class="n">population</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">row</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="n">key_sort</span><span class="p">)</span>
+            <span class="nb">max</span><span class="p">((</span><span class="n">population</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">row</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_KEY_SORT</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">neighborhood</span>
         <span class="p">]</span></div>
 </div>
